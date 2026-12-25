@@ -14,6 +14,16 @@ End-to-end outbound B2B sales voice agent MVP orchestrated with **n8n**, **Eleve
 3. **Structured Logging:** Parses post-call transcript into `call_status`, `interest_status`, `lead_temperature`, `objection_raised`, and `next_step`.
 4. **Follow-Up Email:** Sends a tailored Gmail recap and updates `gmail_status` from `PENDING` to `SENT`.
 
+
+## Telephony & Webhook Workaround
+Native Twilio integration in ElevenLabs was unavailable on my free/trial setup, and Vapi and Retell AI required paid plans. To keep the MVP working end-to-end, I used ElevenLabs' public webhook URL as a workaround.
+
+## Recording & Hardware Note
+Due to laptop RAM and hardware constraints during recording, the walkthrough is split into three parts:
+- **Part 1 (Backend & n8n):** AI voiceover walkthrough.
+- **Part 2 (Dashboards 1–3):** Silent screen capture.
+- **Part 3 (Dashboards 4–5 & Live Call):** Live audio covering the outbound call, Google Sheets writeback, and Gmail follow-up.
+
 ## **Repo Contents**
 - `SDR_AGENT.json` — Exported n8n orchestration workflow
 - `.env.example` — Environment variable template (no real secrets)
