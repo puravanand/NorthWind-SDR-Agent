@@ -15,11 +15,11 @@ End-to-end outbound B2B sales voice agent MVP orchestrated with **n8n**, **Eleve
 4. **Follow-Up Email:** Sends a tailored Gmail recap and updates `gmail_status` from `PENDING` to `SENT`.
 
 ## **Repo Contents**
-- `workflow.json` — Exported n8n orchestration workflow
+- `SDR_AGENT.json` — Exported n8n orchestration workflow
 - `.env.example` — Environment variable template (no real secrets)
 - Frontend UI files (if uploaded)
 
 ## **Setup**
-1. Import `workflow.json` into n8n.
+1. Import `SDR_AGENT.json` into n8n.
 2. Configure credentials from `.env.example` (never commit real API keys).
 3. Keep your test phone number in the allow-list before running.
