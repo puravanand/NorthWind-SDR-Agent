@@ -1,0 +1,3580 @@
+{
+  "name": "NorthWind",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU",
+          "mode": "list",
+          "cachedResultName": "company  Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Company Locations",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Domain",
+              "displayName": "Domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Field",
+              "displayName": "Field",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Value",
+              "displayName": "Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1872,
+        -288
+      ],
+      "id": "fc7c6eae-e013-42a3-9a70-89ea890d342a",
+      "name": "Append row in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UQqa7bsNhqHLn8I6",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "query": "={{ '\"' + ($json.exact_company_name || $json.brand_name || $json[\"Full Name\"] || $json.full_name || $json[\"Company Name\"]) + '\" India presence offices branches subsidiaries headquarters registered corporate office development centers manufacturing plants warehouses facilities cities locations' }}",
+        "options": {
+          "max_results": 20
+        }
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavily",
+      "typeVersion": 2.1,
+      "position": [
+        976,
+        -288
+      ],
+      "id": "0c87fff9-8911-4ff7-abb3-24bf016076ab",
+      "name": "National Search",
+      "credentials": {
+        "tavilyApi": {
+          "id": "VA4CgfvfWJwQSONa",
+          "name": "Tavily account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "query": "={{ '\"' + ($json[\"Full Name\"] || $json.full_name || $json.exact_company_name || $json[\"Company Name\"]) + '\" international global presence overseas offices branches subsidiaries headquarters manufacturing plants warehouses facilities countries cities locations' }}",
+        "options": {
+          "max_results": 20,
+          "search_depth": "advanced"
+        }
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavily",
+      "typeVersion": 2.1,
+      "position": [
+        976,
+        192
+      ],
+      "id": "85a2cd3d-7313-45be-aee1-bf6a3f979375",
+      "name": "Internation Search",
+      "credentials": {
+        "tavilyApi": {
+          "id": "VA4CgfvfWJwQSONa",
+          "name": "Tavily account 3"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        1424,
+        -288
+      ],
+      "id": "3351d60c-bb7e-4a29-925f-51ebdde19bff",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "0e171dab-1489-4e80-8547-5355603965e5",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -496,
+        176
+      ],
+      "id": "9381d31b-a7f2-4638-86d3-f46c79e2929c",
+      "name": "Webhook",
+      "webhookId": "0e171dab-1489-4e80-8547-5355603965e5"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ \"Target Company: \" + ($json.body?.company_name ?? $json.company_name ?? \"\") + \"\\n\\nRun at most ONE Tavily search and reply with ONLY the raw 4-key JSON object ({\\\"exact_company_name\\\",\\\"brand_name\\\",\\\"official_domain\\\",\\\"has_global_presence\\\"}). No markdown, no **, no text before or after JSON.\" }}",
+        "options": {
+          "systemMessage": "=You are a strict JSON data extraction engine.\n\nTOOL RULE:\n- Call the Tavily search tool at most ONCE.\n\nOUTPUT FORMAT RULE (CRITICAL):\n- Your entire response MUST be a single valid raw JSON object and NOTHING ELSE.\n- Start your response with `{` and end with `}`.\n- DO NOT use markdown, DO NOT use ```json code fences, DO NOT use asterisks (**), DO NOT write explanations, greetings, labels, or notes.\n- Return ONLY these exact 4 keys in this exact structure:\n{\"exact_company_name\":\"string\",\"brand_name\":\"string\",\"official_domain\":\"string\",\"has_global_presence\":true}\n\nFIELD RULES:\n- \"exact_company_name\": Full legal registered name (plain text only, no brackets, no CIN, no bold).\n- \"brand_name\": Short common brand/trade name (plain text only, no sub-brands list).\n- \"official_domain\": Clean root domain only without https:// or www. (e.g., \"infosys.com\"). Use \"\" if unknown.\n- \"has_global_presence\": Strict JSON boolean (true or false — never quotes \"true\", never \"Yes\"/\"No\"). Set true ONLY if the company has offices, branches, delivery centers, or operations outside India.\n- Never return null or an empty response.",
+          "maxIterations": 10
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -272,
+        176
+      ],
+      "id": "ec08ec3c-5dc0-4033-b722-81b02d5a36a6",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9b99a7a6-5788-455f-86c8-70183cdb967f",
+              "name": "exact_company_name",
+              "value": "={{ (() => { const d = typeof $json.output === 'string' ? JSON.parse($json.output.replace(/```json|```/g, '').trim()) : ($json.output || {}); return String(d.exact_company_name || d.brand_name || $('Webhook').item.json.body?.company_name || $('Webhook').item.json.company_name || '').trim(); })() }}",
+              "type": "string"
+            },
+            {
+              "id": "55ebb3b4-68f3-4474-8c47-398df55a500b",
+              "name": "brand_name",
+              "value": "={{ (() => { const d = typeof $json.output === 'string' ? JSON.parse($json.output.replace(/```json|```/g, '').trim()) : ($json.output || {}); return String(d.brand_name || d.exact_company_name || $('Webhook').item.json.body?.company_name || $('Webhook').item.json.company_name || '').trim(); })() }}",
+              "type": "string"
+            },
+            {
+              "id": "17df41a9-f966-4386-ae99-d4436c8e0c68",
+              "name": "official_domain",
+              "value": "={{ (() => { const wb = $('Webhook').item.json.body || $('Webhook').item.json || {}; const d = typeof $json.output === 'string' ? JSON.parse($json.output.replace(/```json|```/g, '').trim()) : ($json.output || {}); const rawDomain = wb.official_domain || wb.domain || wb.website || d.official_domain || ''; return String(rawDomain).replace(/^https?:\\/\\//i, '').replace(/^www\\./i, '').split('/')[0].trim(); })() }}",
+              "type": "string"
+            },
+            {
+              "id": "83e4b249-09e7-41ad-8b83-793d1f66cfe0",
+              "name": "has_global_presence",
+              "value": "={{ (() => { const d = typeof $json.output === 'string' ? JSON.parse($json.output.replace(/```json|```/g, '').trim()) : ($json.output || {}); return Boolean(d.has_global_presence); })() }}",
+              "type": "boolean"
+            },
+            {
+              "id": "830599f2-b396-4e3f-b589-00de0418d49f",
+              "name": "location",
+              "value": "={{ $('Webhook').item.json.body.location }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        304,
+        48
+      ],
+      "id": "19749575-019f-496e-b582-7da7615e7a74",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f8c729b3-6309-4e2a-af46-c0fbbbb00898",
+              "leftValue": "={{ $json.has_global_presence }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        752,
+        32
+      ],
+      "id": "a5d1fccd-eabd-4d37-a037-76caeeb77876",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "cab94989-d065-481d-b60c-f0cfc10b2716",
+              "leftValue": "={{ (() => {\n  try {\n    const raw = typeof $json.output === 'string'\n      ? JSON.parse($json.output.replace(/```json|```/g, '').trim())\n      : ($json.output || $json);\n\n    const hasExactName = Boolean(String(raw.exact_company_name || '').trim());\n    const hasBrand = Boolean(String(raw.brand_name || '').trim());\n    const hasDomain = Boolean(String(raw.official_domain || '').trim());\n    const hasGlobal = typeof raw.has_global_presence === 'boolean';\n\n    // All 4 present OR (brand_name + official_domain + boolean present as fallback)\n    return (hasExactName && hasBrand && hasDomain && hasGlobal)\n        || (hasBrand && hasDomain && hasGlobal);\n  } catch (e) {\n    return false;\n  }\n})() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        80,
+        96
+      ],
+      "id": "c711a227-3f68-45da-8683-665e5e0adb09",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "query": "={{ $('Webhook').item.json.body.company_name }}",
+        "topic": "general",
+        "timeRange": "any",
+        "searchDepth": "advanced",
+        "includeDomains": "=",
+        "excludeDomains": "=",
+        "options": {
+          "max_results": 5,
+          "search_depth": "advanced"
+        }
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 2.1,
+      "position": [
+        -128,
+        400
+      ],
+      "id": "5fd91188-17d5-4834-b31f-cc260157f4fa",
+      "name": "Search the web in Tavily",
+      "credentials": {
+        "tavilyApi": {
+          "id": "uB0WEBMioqkZFZXY",
+          "name": "Tavily account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        304,
+        272
+      ],
+      "id": "0ceb2785-e263-4750-9626-6b0f444a69da",
+      "name": "Wait",
+      "webhookId": "4d35dae6-f593-4401-a74e-2b9ca4dac1f1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// TAVILY STRICT INDIA-ONLY SANITIZER + EXTRACTION\n// Mode: Run Once for All Items (No Out-of-India Data Forwarded)\n// ============================================================\n\nconst rawItems = $input.all() || [];\n\n// Seed lock from 'Edit Fields' if available\nlet seedBrand = \"\";\nlet seedExact = \"\";\nlet seedDomain = \"\";\n\ntry {\n  const editItems = $(\"Edit Fields\").all() || [];\n  const s = (editItems[0] && editItems[0].json) || {};\n  seedBrand = String(s.brand_name || s.company_name || s[\"Company Name\"] || \"\").trim();\n  seedExact = String(s.exact_company_name || s.full_name || s[\"Full Name\"] || \"\").trim();\n  seedDomain = String(s.official_domain || s.domain || s[\"Domain\"] || \"\").trim();\n} catch (_) {}\n\nconst INDIA_STATES = [\n  \"Andhra Pradesh\", \"Arunachal Pradesh\", \"Assam\", \"Bihar\",\n  \"Chhattisgarh\", \"Delhi\", \"Goa\", \"Gujarat\", \"Haryana\",\n  \"Himachal Pradesh\", \"Jammu and Kashmir\", \"Jharkhand\",\n  \"Karnataka\", \"Kerala\", \"Ladakh\", \"Madhya Pradesh\",\n  \"Maharashtra\", \"Manipur\", \"Meghalaya\", \"Mizoram\",\n  \"Nagaland\", \"Odisha\", \"Punjab\", \"Rajasthan\", \"Sikkim\",\n  \"Tamil Nadu\", \"Telangana\", \"Tripura\", \"Uttar Pradesh\",\n  \"Uttarakhand\", \"West Bengal\", \"Chandigarh\", \"Puducherry\",\n  \"Dadra and Nagar Haveli\", \"Daman and Diu\", \"Andaman and Nicobar\"\n];\n\nconst CITY_MAP = {\n  \"new delhi\": [\"New Delhi\", \"Delhi\"],\n  \"delhi\": [\"New Delhi\", \"Delhi\"],\n  \"mumbai\": [\"Mumbai\", \"Maharashtra\"],\n  \"bombay\": [\"Mumbai\", \"Maharashtra\"],\n  \"navi mumbai\": [\"Navi Mumbai\", \"Maharashtra\"],\n  \"pune\": [\"Pune\", \"Maharashtra\"],\n  \"nagpur\": [\"Nagpur\", \"Maharashtra\"],\n  \"nashik\": [\"Nashik\", \"Maharashtra\"],\n  \"aurangabad\": [\"Chhatrapati Sambhajinagar\", \"Maharashtra\"],\n  \"chhatrapati sambhajinagar\": [\"Chhatrapati Sambhajinagar\", \"Maharashtra\"],\n  \"thane\": [\"Thane\", \"Maharashtra\"],\n\n  \"bengaluru\": [\"Bengaluru\", \"Karnataka\"],\n  \"bangalore\": [\"Bengaluru\", \"Karnataka\"],\n  \"mysuru\": [\"Mysuru\", \"Karnataka\"],\n  \"mysore\": [\"Mysuru\", \"Karnataka\"],\n  \"nanjangud\": [\"Nanjangud\", \"Karnataka\"],\n  \"mangaluru\": [\"Mangaluru\", \"Karnataka\"],\n  \"mangalore\": [\"Mangaluru\", \"Karnataka\"],\n  \"hubballi\": [\"Hubballi\", \"Karnataka\"],\n  \"hubli\": [\"Hubballi\", \"Karnataka\"],\n\n  \"chennai\": [\"Chennai\", \"Tamil Nadu\"],\n  \"madras\": [\"Chennai\", \"Tamil Nadu\"],\n  \"coimbatore\": [\"Coimbatore\", \"Tamil Nadu\"],\n  \"madurai\": [\"Madurai\", \"Tamil Nadu\"],\n  \"hosur\": [\"Hosur\", \"Tamil Nadu\"],\n  \"chengalpet\": [\"Chengalpet\", \"Tamil Nadu\"],\n  \"kumbakonam\": [\"Kumbakonam\", \"Tamil Nadu\"],\n\n  \"hyderabad\": [\"Hyderabad\", \"Telangana\"],\n  \"secunderabad\": [\"Secunderabad\", \"Telangana\"],\n\n  \"kolkata\": [\"Kolkata\", \"West Bengal\"],\n  \"calcutta\": [\"Kolkata\", \"West Bengal\"],\n\n  \"gurugram\": [\"Gurugram\", \"Haryana\"],\n  \"gurgaon\": [\"Gurugram\", \"Haryana\"],\n  \"manesar\": [\"Manesar\", \"Haryana\"],\n  \"faridabad\": [\"Faridabad\", \"Haryana\"],\n  \"panipat\": [\"Panipat\", \"Haryana\"],\n\n  \"noida\": [\"Noida\", \"Uttar Pradesh\"],\n  \"greater noida\": [\"Greater Noida\", \"Uttar Pradesh\"],\n  \"lucknow\": [\"Lucknow\", \"Uttar Pradesh\"],\n  \"kanpur\": [\"Kanpur\", \"Uttar Pradesh\"],\n  \"agra\": [\"Agra\", \"Uttar Pradesh\"],\n  \"varanasi\": [\"Varanasi\", \"Uttar Pradesh\"],\n\n  \"ahmedabad\": [\"Ahmedabad\", \"Gujarat\"],\n  \"sanand\": [\"Sanand\", \"Gujarat\"],\n  \"surat\": [\"Surat\", \"Gujarat\"],\n  \"vadodara\": [\"Vadodara\", \"Gujarat\"],\n  \"baroda\": [\"Vadodara\", \"Gujarat\"],\n  \"rajkot\": [\"Rajkot\", \"Gujarat\"],\n\n  \"dehradun\": [\"Dehradun\", \"Uttarakhand\"],\n  \"haridwar\": [\"Haridwar\", \"Uttarakhand\"],\n  \"pantnagar\": [\"Pantnagar\", \"Uttarakhand\"],\n\n  \"shimla\": [\"Shimla\", \"Himachal Pradesh\"],\n  \"baddi\": [\"Baddi\", \"Himachal Pradesh\"],\n\n  \"chandigarh\": [\"Chandigarh\", \"Chandigarh\"],\n  \"mohali\": [\"Mohali\", \"Punjab\"],\n  \"ludhiana\": [\"Ludhiana\", \"Punjab\"],\n  \"amritsar\": [\"Amritsar\", \"Punjab\"],\n  \"jalandhar\": [\"Jalandhar\", \"Punjab\"],\n\n  \"panaji\": [\"Panaji\", \"Goa\"],\n  \"ponda\": [\"Ponda\", \"Goa\"],\n  \"margao\": [\"Margao\", \"Goa\"],\n\n  \"bhubaneswar\": [\"Bhubaneswar\", \"Odisha\"],\n  \"cuttack\": [\"Cuttack\", \"Odisha\"],\n\n  \"jaipur\": [\"Jaipur\", \"Rajasthan\"],\n  \"udaipur\": [\"Udaipur\", \"Rajasthan\"],\n  \"jodhpur\": [\"Jodhpur\", \"Rajasthan\"],\n\n  \"indore\": [\"Indore\", \"Madhya Pradesh\"],\n  \"bhopal\": [\"Bhopal\", \"Madhya Pradesh\"],\n\n  \"kochi\": [\"Kochi\", \"Kerala\"],\n  \"cochin\": [\"Kochi\", \"Kerala\"],\n  \"thiruvananthapuram\": [\"Thiruvananthapuram\", \"Kerala\"],\n  \"trivandrum\": [\"Thiruvananthapuram\", \"Kerala\"],\n\n  \"guwahati\": [\"Guwahati\", \"Assam\"],\n  \"patna\": [\"Patna\", \"Bihar\"],\n  \"raipur\": [\"Raipur\", \"Chhattisgarh\"],\n  \"ranchi\": [\"Ranchi\", \"Jharkhand\"],\n  \"jamshedpur\": [\"Jamshedpur\", \"Jharkhand\"],\n\n  \"visakhapatnam\": [\"Visakhapatnam\", \"Andhra Pradesh\"],\n  \"vizag\": [\"Visakhapatnam\", \"Andhra Pradesh\"],\n  \"vijayawada\": [\"Vijayawada\", \"Andhra Pradesh\"]\n};\n\nconst FACILITY_PATTERNS = [\n  [\"Corporate / HQ\", /\\b(headquarters|corporate office|registered office|regd\\.?\\s*office|hq)\\b/i],\n  [\"Development / Tech Center\", /\\b(development center|delivery center|r&d|rnd|tech hub|innovation center)\\b/i],\n  [\"Manufacturing / Plant\", /\\b(manufacturing|plant|factory|works|unit|refinery|foundry)\\b/i],\n  [\"SEZ / Campus\", /\\b(sez|special economic zone|campus|it park|infocity|tech park)\\b/i],\n  [\"Branch / Regional\", /\\b(branch office|regional office|sales office|zonal office)\\b/i]\n];\n\nconst FOREIGN_URL_REGEX =\n  /(\\/en-us\\/|\\/en-uki\\/|\\/en-uk\\/|\\/en-ca\\/|\\/en-au\\/|\\/en-de\\/|\\/en-fr\\/|\\/americas\\/|\\/europe\\/|\\/middle-east\\/|riyadh|new-jersey|uk-contact|us-contact)/i;\n\nconst FOREIGN_GUARD_REGEX =\n  /\\b(argentina|buenos aires|australia|austria|vienna|bahrain|bangladesh|dhaka|belgium|brussels|brazil|canada|toronto|china|beijing|shanghai|chengdu|dalian|colombia|denmark|copenhagen|france|paris|germany|berlin|munich|indonesia|ireland|dublin|israel|italy|japan|tokyo|kenya|nairobi|malaysia|mexico|netherlands|peru|philippines|poland|portugal|riyadh|jeddah|jubail|al khobar|singapore|south africa|spain|sweden|switzerland|taiwan|thailand|uae|dubai|uk|united kingdom|london|reading|aberdeen|usa|united states|new york|new jersey|east brunswick|atlanta|chicago|san francisco|vietnam)\\b/i;\n\nconst CSR_REGEX =\n  /\\b(csr|corporate social responsibility|ngo|scholarship|tree plantation|blood donation|sanitation drive|mid-day meal)\\b/i;\n\nconst NOISE_LINE_REGEX =\n  /\\b(university|college|institute\\s+of\\s+technology|professor|b\\.?tech|m\\.?tech|ph\\.?d|alumni|testimonials?|privacy policy|cookie consent)\\b/i;\n\nconst LOCATION_CONTEXT_REGEX =\n  /\\b(office|regd\\.?\\s*office|registered\\s*office|corporate\\s*office|headquarters|hq|branch|plant|factory|facility|campus|development\\s*center|sez|hub|address|location|located|pincode|pin\\s*code)\\b/i;\n\nconst BLOCKED_ROOT_DOMAINS = new Set([\n  \"google.com\", \"google.co.in\", \"wikipedia.org\", \"linkedin.com\",\n  \"indeed.com\", \"naukri.com\", \"glassdoor.com\", \"glassdoor.co.in\",\n  \"ambitionbox.com\", \"screener.in\", \"moneycontrol.com\",\n  \"zaubacorp.com\", \"tofler.in\", \"cleartax.in\", \"economictimes.com\",\n  \"livemint.com\", \"business-standard.com\", \"justdial.com\", \"indiafilings.com\",\n  \"youtube.com\", \"facebook.com\", \"instagram.com\", \"x.com\", \"twitter.com\"\n]);\n\nfunction normKey(s) {\n  return String(s || \"\").toLowerCase().replace(/[^a-z0-9]/g, \"\");\n}\n\nfunction escapeRegExp(s) {\n  return String(s || \"\").replace(/[.*+?^${}()|[\\]\\\\]/g, \"\\\\$&\");\n}\n\nfunction cleanUrl(rawUrl) {\n  const s = String(rawUrl || \"\").trim().replace(/\\s+/g, \"\");\n  if (!s) return \"\";\n  try {\n    return new URL(s).toString();\n  } catch (_) {\n    return s;\n  }\n}\n\nfunction nonNullStr(val, fallback = \"Not Available\") {\n  if (val === null || val === undefined) return fallback;\n  const s = String(val).trim();\n  if (!s || [\"null\", \"undefined\", \"n/a\", \"na\", \"none\"].includes(s.toLowerCase())) return fallback;\n  return s;\n}\n\nfunction cleanCompanyCandidate(raw) {\n  let s = String(raw || \"\").trim();\n  s = s.replace(/\\s+(India\\s+)?(Limited|Ltd\\.?|Corporation|Corp\\.?|Inc\\.?|Pvt\\.?\\s+Ltd\\.?|Private\\s+Limited)$/i, \"\").trim();\n  if (/^(india|limited|ltd|corp|corporation|private|pvt)$/i.test(s) || s.length < 2) return \"\";\n  return s;\n}\n\nfunction extractRootDomain(rawUrl) {\n  const cleaned = cleanUrl(rawUrl);\n  if (!cleaned) return \"\";\n  let host = \"\";\n  try {\n    host = new URL(cleaned).hostname.toLowerCase();\n  } catch (_) {\n    host = cleaned.replace(/^https?:\\/\\//i, \"\").split(\"/\")[0].toLowerCase();\n  }\n  host = host.replace(/^www\\./i, \"\").replace(/:\\d+$/, \"\").trim();\n  if (!host || !host.includes(\".\")) return \"\";\n  const parts = host.split(\".\").filter(Boolean);\n  const lastTwo = parts.slice(-2).join(\".\");\n  const lastThree = parts.length >= 3 ? parts.slice(-3).join(\".\") : \"\";\n  if ([\"co.in\", \"com.in\", \"org.in\", \"net.in\", \"ac.in\", \"gov.in\"].includes(lastTwo) && lastThree) return lastThree;\n  return lastTwo;\n}\n\nfunction isIndiaPin(pin) {\n  if (!/^[1-9]\\d{5}$/.test(pin)) return false;\n  const prefix = Number(pin.slice(0, 2));\n  return (prefix >= 11 && prefix <= 85) || (prefix >= 90 && prefix <= 94);\n}\n\nfunction isIndiaOnlyResult(url, title, content) {\n  if (!url || FOREIGN_URL_REGEX.test(url)) return false;\n  const combined = `${title} ${content}`;\n  const hasIndiaSignal =\n    /\\bindia\\b/i.test(combined) ||\n    INDIA_STATES.some(st => new RegExp(`\\\\b${escapeRegExp(st)}\\\\b`, \"i\").test(combined)) ||\n    (combined.match(/\\b[1-9]\\d{5}\\b/g) || []).some(isIndiaPin);\n  return hasIndiaSignal;\n}\n\nfunction sanitizeIndiaContent(content) {\n  return String(content || \"\")\n    .split(/<!--THE END-->/i)\n    .map(seg => seg.trim())\n    .filter(seg => seg && !FOREIGN_GUARD_REGEX.test(seg))\n    .join(\"\\n<!--THE END-->\\n\");\n}\n\nfunction scoreSourceUrl(url, targetDomain, text) {\n  const lower = url.toLowerCase();\n  const root = extractRootDomain(url);\n  let score = 0;\n\n  if (targetDomain && root === targetDomain) score += 50;\n  if (!BLOCKED_ROOT_DOMAINS.has(root)) score += 20;\n  if (/\\/(locations|contact|offices|branches|about|registered-office|plants|en-in)/.test(lower)) score += 35;\n  if (/(2026|2025|2024|fy25|fy26|q1fy26|q2fy26|q3fy26|q4fy26)/.test(lower + \" \" + text.slice(0, 1200).toLowerCase())) score += 25;\n  if (/\\.pdf($|\\?)/.test(lower)) score -= 10;\n  if (/(2009|2010|2011|2012|2013|2014|2015|2016|2017|2018|fy-?201)/.test(lower)) score -= 65;\n  if (/careers|jobs|team|blog|news/.test(lower)) score -= 25;\n\n  return score;\n}\n\nlet companyName = seedBrand;\nlet fullName = seedExact;\nlet domain = extractRootDomain(seedDomain) || String(seedDomain || \"\").trim().toLowerCase().replace(/^https?:\\/\\//, \"\").replace(/^www\\./, \"\").split(\"/\")[0];\nlet latestYear = \"\";\nlet recentHits = 0;\nlet archiveHits = 0;\n\nconst statesSet = new Set();\nconst citiesMap = new Map();\nconst stateCitiesMap = {};\nconst facilityTypesSet = new Set();\nconst addressSamples = [];\nconst addressSeen = new Set();\nconst pinCodesSet = new Set();\nconst explicitCounts = [];\nconst scoredUrls = new Map();\n\nconst indiaFilteredResults = [];\nconst indiaFilteredResponses = [];\n\nfunction recordCity(canonCity, canonState) {\n  if (!canonCity) return;\n  citiesMap.set(normKey(canonCity), canonCity);\n  if (canonState) {\n    statesSet.add(canonState);\n    if (!stateCitiesMap[canonState]) stateCitiesMap[canonState] = new Set();\n    stateCitiesMap[canonState].add(canonCity);\n  }\n}\n\nfor (let responseIndex = 0; responseIndex < rawItems.length; responseIndex++) {\n  const j = rawItems[responseIndex]?.json || {};\n  const topQuery = String(j.query || \"\");\n  const rawResults = Array.isArray(j.results) ? j.results : [];\n  const cleanResultsForResponse = [];\n\n  for (let resultIndex = 0; resultIndex < rawResults.length; resultIndex++) {\n    const r = rawResults[resultIndex] || {};\n    const title = String(r.title || \"\");\n    const url = cleanUrl(r.url || r.link || \"\");\n    const textParts = [r.content, r.snippet, r.text, r.raw_content, r.description, r.answer]\n      .filter(v => typeof v === \"string\" && v.trim());\n    const rawContent = [...new Set(textParts)].join(\"\\n\");\n\n    if (!isIndiaOnlyResult(url, title, rawContent)) continue;\n\n    const cleanContent = sanitizeIndiaContent(rawContent);\n    if (!cleanContent.trim()) continue;\n\n    const cleanResult = {\n      ...r,\n      url,\n      content: cleanContent,\n      raw_content: null,\n      query: r.query || topQuery,\n      _tavily_response_index: responseIndex,\n      _tavily_result_index: resultIndex\n    };\n\n    cleanResultsForResponse.push(cleanResult);\n    indiaFilteredResults.push(cleanResult);\n\n    const candRoot = extractRootDomain(url);\n    if (!domain && candRoot && !BLOCKED_ROOT_DOMAINS.has(candRoot)) {\n      domain = candRoot;\n    }\n\n    const curScore = scoreSourceUrl(url, domain, cleanContent);\n    const prev = scoredUrls.get(url);\n    if (prev === undefined || curScore > prev) scoredUrls.set(url, curScore);\n\n    const combinedHead = `${title} ${cleanContent}`;\n\n    if (!fullName) {\n      const corpMatches = combinedHead.matchAll(\n        /\\b([A-Z][A-Za-z0-9&.'-]{1,30}(?:\\s+[A-Z][A-Za-z0-9&.'-]{1,25}){0,3}\\s+(?:India\\s+)?(?:Limited|Ltd\\.?|Corporation|Corp\\.?|Pvt\\.?\\s+Ltd\\.?))\\b/g\n      );\n      for (const m of corpMatches) {\n        const candidateFull = m[1].replace(/\\s+/g, \" \").trim();\n        const candidateBrand = cleanCompanyCandidate(candidateFull);\n        if (candidateBrand) {\n          fullName = candidateFull;\n          if (!companyName) companyName = candidateBrand;\n          break;\n        }\n      }\n    }\n\n    if (!companyName && candRoot && !BLOCKED_ROOT_DOMAINS.has(candRoot)) {\n      const brandFromHost = candRoot.split(\".\")[0];\n      if (brandFromHost && brandFromHost.length >= 2) {\n        companyName = brandFromHost.charAt(0).toUpperCase() + brandFromHost.slice(1);\n      }\n    }\n\n    const yearMatches = combinedHead.match(/\\b(201[0-9]|202[0-6])\\b/g) || [];\n    for (const ym of yearMatches) {\n      const yNum = Number(ym);\n      if (yNum >= 2024 && yNum <= 2026) recentHits++;\n      if (yNum <= 2018) archiveHits++;\n      if (!latestYear || yNum > Number(latestYear)) latestYear = String(yNum);\n    }\n\n    const isTeamOrCareers = /(our-team|team|leadership|board-of-directors|careers|jobs|testimonials)/i.test(url);\n    const lines = `${title}\\n${cleanContent}`.split(/\\r?\\n/);\n\n    for (const rawLine of lines) {\n      const line = rawLine.trim();\n      if (!line || CSR_REGEX.test(line) || NOISE_LINE_REGEX.test(line) || isTeamOrCareers) continue;\n\n      const rowText = line.includes(\"|\")\n        ? line.split(\"|\").map(c => c.trim()).filter(Boolean).join(\" - \")\n        : line;\n      if (!rowText || FOREIGN_GUARD_REGEX.test(rowText)) continue;\n\n      const validPins = (rowText.match(/\\b[1-9]\\d{5}\\b/g) || []).filter(isIndiaPin);\n      for (const p of validPins) pinCodesSet.add(p);\n\n      const hasIndiaPin = validPins.length > 0;\n      const hasIndiaWord = /\\bindia\\b/i.test(rowText);\n      const hasContext = LOCATION_CONTEXT_REGEX.test(rowText) || hasIndiaPin || hasIndiaWord;\n\n      if (hasIndiaWord || hasIndiaPin) {\n        const countRegex = /\\b([1-9]\\d{0,2})\\s+(?:locations|offices|branches|campuses|centers|centres|plants)\\b/gi;\n        let cMatch;\n        while ((cMatch = countRegex.exec(rowText)) !== null) {\n          const n = Number(cMatch[1]);\n          if (n > 0 && n <= 500 && !(n >= 1980 && n <= 2030)) explicitCounts.push(n);\n        }\n      }\n\n      if (!hasContext) continue;\n\n      let matchedCityInLine = false;\n      for (const [cityKey, [canonCity, canonState]] of Object.entries(CITY_MAP)) {\n        const re = new RegExp(`\\\\b${escapeRegExp(cityKey).replace(/\\\\ /g, \"\\\\s*\")}\\\\b`, \"i\");\n        if (re.test(rowText)) {\n          recordCity(canonCity, canonState);\n          matchedCityInLine = true;\n        }\n      }\n\n      for (const st of INDIA_STATES) {\n        const re = new RegExp(`\\\\b${escapeRegExp(st)}\\\\b`, \"i\");\n        if (re.test(rowText)) {\n          statesSet.add(st);\n          if (!stateCitiesMap[st]) stateCitiesMap[st] = new Set();\n        }\n      }\n\n      for (const [label, pat] of FACILITY_PATTERNS) {\n        if (pat.test(rowText)) facilityTypesSet.add(label);\n      }\n\n      if ((matchedCityInLine || hasIndiaPin) && rowText.length >= 18 && rowText.length <= 240) {\n        const cleanAddr = rowText.replace(/^[-*•\\s]+/, \"\").replace(/\\s+/g, \" \");\n        const addrKey = normKey(cleanAddr).slice(0, 70);\n        if (addrKey && !addressSeen.has(addrKey) && addressSamples.length < 15) {\n          addressSeen.add(addrKey);\n          addressSamples.push(cleanAddr);\n        }\n      }\n    }\n  }\n\n  indiaFilteredResponses.push({\n    query: topQuery,\n    results: cleanResultsForResponse\n  });\n}\n\nconst finalCompany = nonNullStr(companyName, \"Unknown Company\");\nconst finalFullName = nonNullStr(fullName, finalCompany);\nconst finalDomain = nonNullStr(domain, \"Not Available\");\nconst finalYear = latestYear || \"Not Found\";\n\nconst sourceQuality =\n  recentHits > 0 && archiveHits === 0 ? \"latest_2024_2026\" :\n  recentHits > 0 ? \"mixed_recent_and_archive\" :\n  archiveHits > 0 ? \"archive_only\" : \"undated\";\n\nconst sortedStates = Array.from(statesSet).sort((a, b) => a.localeCompare(b));\nconst sortedCities = Array.from(citiesMap.values()).sort((a, b) => a.localeCompare(b));\nconst sortedFacilities = Array.from(facilityTypesSet).sort((a, b) => a.localeCompare(b));\nconst sortedPins = Array.from(pinCodesSet).slice(0, 25);\n\nconst indiaStatesCities = sortedStates.length\n  ? sortedStates\n      .map(st => {\n        const cs = Array.from(stateCitiesMap[st] || []).sort((a, b) => a.localeCompare(b));\n        return cs.length ? `${st}: ${cs.join(\", \")}` : st;\n      })\n      .join(\" | \")\n  : sortedCities.length ? sortedCities.join(\", \") : \"Not Found\";\n\nconst validCounts = explicitCounts.filter(n => n >= sortedCities.length);\nconst totalIndiaLocations = validCounts.length ? Math.max(...validCounts) : sortedCities.length;\n\nconst rankedIndiaUrls = Array.from(scoredUrls.entries())\n  .sort((a, b) => b[1] - a[1])\n  .map(entry => entry[0]);\n\nconst topSourceUrl = nonNullStr(rankedIndiaUrls[0], \"Not Available\");\n\nconst rows = [\n  [\"Company Name\", finalCompany],\n  [\"Full Name\", finalFullName],\n  [\"Domain\", finalDomain],\n  [\"Latest Reporting Year\", finalYear],\n  [\"Source Quality\", sourceQuality],\n  [\"Total India Locations\", totalIndiaLocations],\n  [\"India States Count\", sortedStates.length],\n  [\"India Unique Cities Count\", sortedCities.length],\n  [\"India States & Cities\", indiaStatesCities],\n  [\"India Unique Cities List\", sortedCities.length ? sortedCities.join(\", \") : \"Not Found\"],\n  [\"India Facility Types\", sortedFacilities.length ? sortedFacilities.join(\", \") : \"Not Found\"],\n  [\"India PIN Codes Sample\", sortedPins.length ? sortedPins.join(\", \") : \"Not Found\"],\n  [\"India Addresses Sample\", addressSamples.length ? addressSamples.join(\" || \") : \"Not Found\"],\n  [\"Top Source URL\", topSourceUrl]\n];\n\nreturn rows.map(([field, value]) => ({\n  json: {\n    branch: \"india\",\n    \"Company Name\": finalCompany,\n    \"Full Name\": finalFullName,\n    \"Domain\": finalDomain,\n    \"Field\": String(field),\n    \"Value\": value === null || value === undefined ? \"Not Available\" : value,\n    \"Tavily Response Count\": indiaFilteredResponses.length,\n    \"Tavily Result Count\": indiaFilteredResults.length,\n    \"Tavily Raw Responses\": indiaFilteredResponses,\n    \"Tavily Raw Results\": indiaFilteredResults,\n    \"Tavily Source URLs\": rankedIndiaUrls\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        -288
+      ],
+      "id": "2d958a9a-7b09-4d8b-a1ed-1830e1cdfd4e",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// TAVILY GLOBAL / INTERNATIONAL PRESENCE EXTRACTION\n// COMPLETE RAW DATA PRESERVATION + GLOBAL SUMMARY\n// Mode: Run Once for All Items\n// ============================================================\n\nconst rawItems = $input.all() || [];\nconst allTavilyResponses = rawItems.map(item => item.json || {});\n\n// Seed lock from 'Edit Fields' if available\nlet seedBrand = \"\";\nlet seedExact = \"\";\nlet seedDomain = \"\";\n\ntry {\n  const editItems = $(\"Edit Fields\").all() || [];\n  const s = (editItems[0] && editItems[0].json) || {};\n  seedBrand = String(s.brand_name || s.company_name || s[\"Company Name\"] || \"\").trim();\n  seedExact = String(s.exact_company_name || s.full_name || s[\"Full Name\"] || \"\").trim();\n  seedDomain = String(s.official_domain || s.domain || s[\"Domain\"] || \"\").trim();\n} catch (_) {}\n\nconst items = [];\n\nfor (let responseIndex = 0; responseIndex < rawItems.length; responseIndex++) {\n  const j = rawItems[responseIndex]?.json || {};\n  const topQuery = String(j.query || \"\");\n\n  if (Array.isArray(j.results) && j.results.length > 0) {\n    for (let resultIndex = 0; resultIndex < j.results.length; resultIndex++) {\n      const r = j.results[resultIndex] || {};\n      items.push({\n        json: {\n          ...r,\n          query: r.query || topQuery,\n          _tavily_response_index: responseIndex,\n          _tavily_result_index: resultIndex\n        }\n      });\n    }\n  } else {\n    items.push({\n      json: {\n        ...j,\n        _tavily_response_index: responseIndex\n      }\n    });\n  }\n}\n\nconst allTavilyResults = items.map(item => item.json);\n\n// Global countries outside India (India is handled separately in National branch)\nconst GLOBAL_COUNTRIES = [\n  \"Afghanistan\", \"Albania\", \"Algeria\", \"Andorra\", \"Angola\",\n  \"Argentina\", \"Armenia\", \"Australia\", \"Austria\", \"Azerbaijan\",\n  \"Bahamas\", \"Bahrain\", \"Bangladesh\", \"Barbados\", \"Belarus\",\n  \"Belgium\", \"Belize\", \"Benin\", \"Bhutan\", \"Bolivia\",\n  \"Bosnia and Herzegovina\", \"Botswana\", \"Brazil\", \"Brunei\",\n  \"Bulgaria\", \"Burkina Faso\", \"Burundi\", \"Cambodia\", \"Cameroon\",\n  \"Canada\", \"Cape Verde\", \"Central African Republic\", \"Chad\",\n  \"Chile\", \"China\", \"Colombia\", \"Comoros\", \"Congo\",\n  \"Costa Rica\", \"Croatia\", \"Cuba\", \"Cyprus\", \"Czech Republic\",\n  \"Denmark\", \"Djibouti\", \"Dominican Republic\", \"Ecuador\",\n  \"Egypt\", \"El Salvador\", \"Estonia\", \"Ethiopia\", \"Fiji\",\n  \"Finland\", \"France\", \"Gabon\", \"Gambia\", \"Georgia\",\n  \"Germany\", \"Ghana\", \"Greece\", \"Guatemala\", \"Guinea\",\n  \"Guinea-Bissau\", \"Guyana\", \"Haiti\", \"Honduras\", \"Hungary\",\n  \"Iceland\", \"Indonesia\", \"Iran\", \"Iraq\",\n  \"Ireland\", \"Israel\", \"Italy\", \"Ivory Coast\", \"Côte d'Ivoire\",\n  \"Jamaica\", \"Japan\", \"Jordan\", \"Kazakhstan\", \"Kenya\",\n  \"Kuwait\", \"Kyrgyzstan\", \"Laos\", \"Latvia\", \"Lebanon\",\n  \"Lesotho\", \"Liberia\", \"Libya\", \"Liechtenstein\", \"Lithuania\",\n  \"Luxembourg\", \"Madagascar\", \"Malawi\", \"Malaysia\", \"Maldives\",\n  \"Mali\", \"Malta\", \"Mauritania\", \"Mauritius\", \"Mexico\",\n  \"Moldova\", \"Monaco\", \"Mongolia\", \"Montenegro\", \"Morocco\",\n  \"Mozambique\", \"Myanmar\", \"Namibia\", \"Nepal\", \"Netherlands\",\n  \"New Zealand\", \"Nicaragua\", \"Niger\", \"Nigeria\", \"North Korea\",\n  \"North Macedonia\", \"Norway\", \"Oman\", \"Pakistan\", \"Panama\",\n  \"Papua New Guinea\", \"Paraguay\", \"Peru\", \"Philippines\",\n  \"Poland\", \"Portugal\", \"Qatar\", \"Romania\", \"Russia\",\n  \"Rwanda\", \"Saudi Arabia\", \"Senegal\", \"Serbia\", \"Seychelles\",\n  \"Sierra Leone\", \"Singapore\", \"Slovakia\", \"Slovenia\",\n  \"Somalia\", \"South Africa\", \"South Korea\", \"South Sudan\",\n  \"Spain\", \"Sri Lanka\", \"Sudan\", \"Suriname\", \"Sweden\",\n  \"Switzerland\", \"Syria\", \"Taiwan\", \"Tajikistan\", \"Tanzania\",\n  \"Thailand\", \"Togo\", \"Trinidad and Tobago\", \"Tunisia\",\n  \"Turkey\", \"Türkiye\", \"Turkmenistan\", \"Uganda\", \"Ukraine\",\n  \"United Arab Emirates\", \"UAE\", \"United Kingdom\", \"United States\",\n  \"Uruguay\", \"Uzbekistan\", \"Venezuela\", \"Vietnam\", \"Yemen\",\n  \"Zambia\", \"Zimbabwe\"\n];\n\nconst COUNTRY_ALIASES = {\n  \"usa\": \"United States\",\n  \"u.s.a\": \"United States\",\n  \"us\": \"United States\",\n  \"united states of america\": \"United States\",\n  \"uk\": \"United Kingdom\",\n  \"u.k\": \"United Kingdom\",\n  \"great britain\": \"United Kingdom\",\n  \"britain\": \"United Kingdom\",\n  \"uae\": \"United Arab Emirates\",\n  \"u.a.e\": \"United Arab Emirates\",\n  \"cote divoire\": \"Côte d'Ivoire\",\n  \"ivory coast\": \"Côte d'Ivoire\",\n  \"turkiye\": \"Türkiye\",\n  \"turkey\": \"Türkiye\",\n  \"south korea\": \"South Korea\",\n  \"republic of korea\": \"South Korea\",\n  \"north korea\": \"North Korea\",\n  \"new zealand\": \"New Zealand\",\n  \"south africa\": \"South Africa\",\n  \"sri lanka\": \"Sri Lanka\",\n  \"costa rica\": \"Costa Rica\",\n  \"czech republic\": \"Czech Republic\",\n  \"czechia\": \"Czech Republic\",\n  \"saudi arabia\": \"Saudi Arabia\",\n  \"the netherlands\": \"Netherlands\",\n  \"holland\": \"Netherlands\",\n  \"russia\": \"Russia\",\n  \"viet nam\": \"Vietnam\",\n  \"myanmar\": \"Myanmar\",\n  \"burma\": \"Myanmar\"\n};\n\nconst BLOCKED_ROOT_DOMAINS = new Set([\n  \"google.com\", \"google.co.in\", \"wikipedia.org\", \"linkedin.com\",\n  \"indeed.com\", \"naukri.com\", \"glassdoor.com\", \"glassdoor.co.in\",\n  \"ambitionbox.com\", \"screener.in\", \"moneycontrol.com\",\n  \"zaubacorp.com\", \"tofler.in\", \"cleartax.in\", \"economictimes.com\",\n  \"justdial.com\", \"indiafilings.com\", \"placementindia.com\",\n  \"instafinancials.com\", \"thecompanycheck.com\", \"vakilsearch.com\",\n  \"craft.co\", \"levels.fyi\", \"emis.com\", \"satyacapital.com\",\n  \"adexen.com\", \"africaoutlookmag.com\", \"youtube.com\",\n  \"facebook.com\", \"instagram.com\", \"x.com\", \"twitter.com\"\n]);\n\nconst CSR_REGEX =\n  /\\b(csr|corporate social responsibility|ngo|awareness campaign|scholarship|tree plantation|blood donation|sanitation drive|mid-day meal)\\b/i;\n\nconst BIO_OR_NOISE_LINE_REGEX =\n  /\\b(university|college|institute\\s+of\\s+technology|school\\s+of|professor|degree|b\\.?tech|m\\.?tech|b\\.?e\\.?|m\\.?b\\.?a\\.?|ph\\.?d|hailing\\s+from|alumni|what\\s+our\\s+clients|interns\\s+say|testimonials?)\\b/i;\n\nconst GLOBAL_PRESENCE_CONTEXT_REGEX =\n  /\\b(global|international|overseas|worldwide|abroad|office|regd\\.?\\s*office|registered\\s*office|corporate\\s*office|headquarters|hq|branch|subsidiary|subsidiaries|plant|factory|facility|warehouse|hub|center|centre|address|location|located|based\\s+in|operations|presence|footprint|markets?|operates?|operating|serves?|serving|established|incorporated|manufacturing|distribution|export|exports|employees|workforce|countries|territories)\\b/i;\n\nfunction normKey(s) {\n  return String(s || \"\").toLowerCase().replace(/[^a-z0-9]/g, \"\");\n}\n\nfunction escapeRegExp(s) {\n  return String(s || \"\").replace(/[.*+?^${}()|[\\]\\\\]/g, \"\\\\$&\");\n}\n\nfunction toTitleCase(str) {\n  return String(str || \"\")\n    .toLowerCase()\n    .replace(/\\b([a-z])/g, ch => ch.toUpperCase());\n}\n\nfunction nonNullStr(val, fallback = \"Not Found\") {\n  if (val === null || val === undefined) return fallback;\n  const s = String(val).trim();\n  if (!s || [\"null\", \"undefined\", \"n/a\", \"na\", \"none\", \"not available\"].includes(s.toLowerCase())) {\n    return fallback;\n  }\n  return s;\n}\n\nfunction cleanCompanyCandidate(raw) {\n  let s = String(raw || \"\").trim();\n  s = s.replace(\n    /\\s+(India\\s+)?(Limited|Ltd\\.?|Corporation|Corp\\.?|Inc\\.?|Pvt\\.?\\s+Ltd\\.?|Private\\s+Limited|S\\.?A\\.?)$/i,\n    \"\"\n  ).trim();\n  if (/^(india|global|worldwide|limited|ltd|corp|corporation|unknown|private|pvt)$/i.test(s) || /\\bunknown\\b/i.test(s) || s.length < 2) {\n    return \"\";\n  }\n  return s;\n}\n\nfunction extractRootDomain(rawUrl) {\n  const cleanedUrl = String(rawUrl || \"\").trim();\n  if (!cleanedUrl) return \"\";\n  let host = \"\";\n  try {\n    host = new URL(cleanedUrl).hostname.toLowerCase();\n  } catch (_) {\n    host = cleanedUrl.replace(/^https?:\\/\\//i, \"\").split(\"/\")[0].toLowerCase();\n  }\n  host = host.replace(/^www\\./i, \"\").replace(/:\\d+$/, \"\").trim();\n  if (!host || !host.includes(\".\")) return \"\";\n  const parts = host.split(\".\").filter(Boolean);\n  if (parts.length < 2) return \"\";\n  const lastTwo = parts.slice(-2).join(\".\");\n  const lastThree = parts.length >= 3 ? parts.slice(-3).join(\".\") : \"\";\n  if ([\"co.in\", \"com.in\", \"org.in\", \"net.in\", \"co.uk\", \"com.au\"].includes(lastTwo) && lastThree) {\n    return lastThree;\n  }\n  return lastTwo;\n}\n\nlet companyName = seedBrand;\nlet fullName = seedExact;\nlet domain = extractRootDomain(seedDomain) || String(seedDomain || \"\").trim().toLowerCase().replace(/^https?:\\/\\//, \"\").replace(/^www\\./, \"\").split(\"/\")[0];\nlet latestYear = \"\";\n\nconst countriesMap = new Map();\nconst explicitGlobalCounts = [];\nconst sourceUrls = [];\n\nfunction addCountry(rawName) {\n  const cleaned = String(rawName || \"\").trim();\n  if (!cleaned) return;\n  const key = normKey(cleaned);\n  const aliasValue = COUNTRY_ALIASES[key];\n  const canonical = aliasValue ? aliasValue : toTitleCase(cleaned);\n  if (/^india$/i.test(canonical)) return; // never put India in global list\n  countriesMap.set(normKey(canonical), canonical);\n}\n\nfor (const item of items) {\n  const j = item.json || {};\n  const title = String(j.title || \"\");\n  const url = String(j.url || j.link || \"\").trim();\n  const query = String(j.query || \"\");\n\n  const textParts = [\n    j.content, j.snippet, j.text, j.raw_content, j.description, j.answer\n  ].filter(v => typeof v === \"string\" && v.trim());\n\n  const content = [...new Set(textParts)].join(\"\\n\");\n  if (url && !sourceUrls.includes(url)) sourceUrls.push(url);\n\n  const candRoot = extractRootDomain(url);\n  if (!domain && candRoot && !BLOCKED_ROOT_DOMAINS.has(candRoot)) {\n    domain = candRoot;\n  }\n\n  if (!companyName) {\n    const qMatch = query.match(\n      /^\"?([A-Za-z0-9&.'-]{2,30}(?:\\s+[A-Za-z0-9&.'-]{1,20}){0,2}?)\"?\\s+(?:global|worldwide|international|countries|locations|plants|offices|annual report|-India)/i\n    );\n    if (qMatch) companyName = cleanCompanyCandidate(qMatch[1]);\n  }\n\n  if (!companyName && candRoot && !BLOCKED_ROOT_DOMAINS.has(candRoot)) {\n    const brandFromHost = candRoot.split(\".\")[0];\n    if (brandFromHost && brandFromHost.length >= 2) {\n      companyName = brandFromHost.charAt(0).toUpperCase() + brandFromHost.slice(1);\n    }\n  }\n\n  const combinedHead = `${title} ${content}`;\n\n  if (!fullName) {\n    const corpMatches = combinedHead.matchAll(\n      /\\b([A-Z][A-Za-z0-9&.'-]{1,30}(?:\\s+[A-Z][A-Za-z0-9&.'-]{1,25}){0,3}\\s+(?:Limited|Ltd\\.?|Corporation|Corp\\.?|Inc\\.?|Pvt\\.?\\s+Ltd\\.?|Private\\s+Limited|S\\.?A\\.?))\\b/g\n    );\n    for (const m of corpMatches) {\n      const candidateFull = m[1].replace(/\\s+/g, \" \").trim();\n      const candidateBrand = cleanCompanyCandidate(candidateFull);\n      if (candidateBrand && (!companyName || candidateFull.toLowerCase().includes(companyName.toLowerCase()))) {\n        fullName = candidateFull;\n        if (!companyName) companyName = candidateBrand;\n        break;\n      }\n    }\n  }\n\n  const yearMatches = combinedHead.match(/\\b(202[0-6])\\b/g) || [];\n  for (const ym of yearMatches) {\n    const yNum = Number(ym);\n    if (!latestYear || yNum > Number(latestYear)) latestYear = String(yNum);\n  }\n\n  let fullBlock = `${title}\\n${content}`;\n  let urlText = url;\n  try { urlText = decodeURIComponent(url); } catch (_) {}\n  fullBlock += `\\n${urlText.replace(/[-_/]+/g, \" \")}`;\n\n  const isTeamPage = /(our-team|team|leadership|board-of-directors|management|testimonials)/i.test(url);\n  const lines = fullBlock.split(/\\r?\\n/);\n\n  for (const rawLine of lines) {\n    const line = rawLine.trim();\n    if (!line || CSR_REGEX.test(line)) continue;\n    if (isTeamPage || BIO_OR_NOISE_LINE_REGEX.test(line)) continue;\n\n    const rowText = line.includes(\"|\")\n      ? line.split(\"|\").map(c => c.trim()).filter(Boolean).join(\" - \")\n      : line;\n\n    const countRegex = /\\b([1-9]\\d{0,2})\\s+(?:locations|offices|countries)\\b/gi;\n    let cMatch;\n    while ((cMatch = countRegex.exec(rowText)) !== null) {\n      const n = Number(cMatch[1]);\n      if (n > 0 && n <= 1000 && !(n >= 1980 && n <= 2030)) {\n        explicitGlobalCounts.push(n);\n      }\n    }\n\n    if (!GLOBAL_PRESENCE_CONTEXT_REGEX.test(rowText)) continue;\n\n    for (const country of GLOBAL_COUNTRIES) {\n      const re = new RegExp(`\\\\b${escapeRegExp(country)}\\\\b`, \"i\");\n      if (re.test(rowText)) addCountry(country);\n    }\n\n    for (const alias of Object.keys(COUNTRY_ALIASES)) {\n      const re = new RegExp(`\\\\b${escapeRegExp(alias)}\\\\b`, \"i\");\n      if (re.test(rowText)) addCountry(alias);\n    }\n  }\n}\n\nconst sortedCountries = Array.from(countriesMap.values()).sort((a, b) => a.localeCompare(b));\nconst finalCompany = nonNullStr(companyName, \"Unknown Company\");\nconst cleanedFull = nonNullStr(fullName, \"\");\nconst finalFullName =\n  !cleanedFull ||\n  /\\bunknown\\b/i.test(cleanedFull) ||\n  (finalCompany !== \"Unknown Company\" && !cleanedFull.toLowerCase().includes(finalCompany.toLowerCase()))\n    ? finalCompany\n    : cleanedFull;\n\nconst finalDomain = nonNullStr(domain, \"Not Found\");\nconst finalYear = nonNullStr(latestYear, \"Not Found\");\n\nconst hasGlobalEvidence = sortedCountries.length > 0 || explicitGlobalCounts.length > 0;\nconst validGlobalCounts = explicitGlobalCounts.filter(n => n >= sortedCountries.length);\nconst totalGlobalLocations = hasGlobalEvidence\n  ? (validGlobalCounts.length ? Math.max(...validGlobalCounts) : sortedCountries.length)\n  : 0;\n\nconst globalCountriesCount = sortedCountries.length;\nconst globalCountriesList = sortedCountries.length ? sortedCountries.join(\", \") : \"Not Found\";\n\nconst preferredGlobalUrl =\n  finalDomain !== \"Not Found\"\n    ? sourceUrls.find(u => extractRootDomain(u) === finalDomain)\n    : null;\nconst nonBlockedGlobalUrl = sourceUrls.find(u => !BLOCKED_ROOT_DOMAINS.has(extractRootDomain(u)));\nconst topGlobalUrl = nonNullStr(preferredGlobalUrl || nonBlockedGlobalUrl || sourceUrls[0], \"Not Found\");\n\nconst allSourceUrls = [...new Set(allTavilyResults.map(r => r.url || r.link).filter(Boolean))];\n\nreturn [\n  {\n    json: {\n      branch: \"global\",\n      hasGlobalData: hasGlobalEvidence,\n      hasGlobalEvidence: hasGlobalEvidence,\n      companyName: finalCompany,\n      fullName: finalFullName,\n      domain: finalDomain,\n      latestYear: finalYear,\n      totalGlobalLocations,\n      globalCountriesCount,\n      globalCountriesList,\n      globalCountriesArray: sortedCountries,\n      topGlobalUrl,\n      globalSourceUrls: allSourceUrls,\n      tavilyResponseCount: allTavilyResponses.length,\n      tavilyResultCount: allTavilyResults.length,\n      \"Tavily Raw Responses\": allTavilyResponses,\n      \"Tavily Raw Results\": allTavilyResults,\n      \"Tavily Source URLs\": allSourceUrls\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        192
+      ],
+      "id": "8ff38582-0c5d-4b5d-ba2f-4881195343f7",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawItems = $input.all() || [];\n\n// 1. Seed data from 'Edit Fields' (if present) + incoming items\nlet seedBrand = \"\";\nlet seedExact = \"\";\nlet seedDomain = \"\";\n\ntry {\n  const editItems = $(\"Edit Fields\").all() || [];\n  const s = (editItems[0] && editItems[0].json) || {};\n  seedBrand = String(s.brand_name || s.company_name || s[\"Company Name\"] || \"\").trim();\n  seedExact = String(s.exact_company_name || s.full_name || s[\"Full Name\"] || \"\").trim();\n  seedDomain = String(s.official_domain || s.domain || s[\"Domain\"] || \"\").trim();\n} catch (_) {}\n\nfor (const it of rawItems) {\n  const j = (it && it.json) || {};\n  if (!seedBrand) seedBrand = String(j.brand_name || j.companyName || j[\"Company Name\"] || \"\").trim();\n  if (!seedExact) seedExact = String(j.exact_company_name || j.fullName || j[\"Full Name\"] || \"\").trim();\n  if (!seedDomain) seedDomain = String(j.official_domain || j.domain || j[\"Domain\"] || \"\").trim();\n}\n\nconst BLOCKED_DOMAINS = new Set([\n  \"google.com\", \"google.co.in\", \"wikipedia.org\", \"linkedin.com\",\n  \"indeed.com\", \"naukri.com\", \"glassdoor.com\", \"glassdoor.co.in\",\n  \"ambitionbox.com\", \"screener.in\", \"moneycontrol.com\",\n  \"zaubacorp.com\", \"tofler.in\", \"cleartax.in\", \"economictimes.com\",\n  \"indiatimes.com\", \"indiafilings.com\", \"justdial.com\", \"placementindia.com\",\n  \"instafinancials.com\", \"thecompanycheck.com\", \"vakilsearch.com\",\n  \"craft.co\", \"levels.fyi\", \"emis.com\", \"satyacapital.com\", \"adexen.com\",\n  \"africaoutlookmag.com\", \"youtube.com\", \"facebook.com\", \"instagram.com\",\n  \"x.com\", \"twitter.com\"\n]);\n\n// All India Cities & Variants -> Canonical State mapping\nconst CITY_TO_STATE = {\n  // Delhi & NCR\n  \"new delhi\": \"Delhi\",\n  \"delhi\": \"Delhi\",\n  \"ncr\": \"Delhi NCR\",\n  \"gurugram\": \"Haryana\",\n  \"gurgaon\": \"Haryana\",\n  \"faridabad\": \"Haryana\",\n  \"panipat\": \"Haryana\",\n  \"karnal\": \"Haryana\",\n  \"hisar\": \"Haryana\",\n  \"rohtak\": \"Haryana\",\n  \"sonipat\": \"Haryana\",\n  \"ambala\": \"Haryana\",\n  \"manesar\": \"Haryana\",\n  \"samalkha\": \"Haryana\",\n  \"noida\": \"Uttar Pradesh\",\n  \"greater noida\": \"Uttar Pradesh\",\n\n  // Karnataka\n  \"bengaluru\": \"Karnataka\",\n  \"bangalore\": \"Karnataka\",\n  \"mysuru\": \"Karnataka\",\n  \"mysore\": \"Karnataka\",\n  \"mangaluru\": \"Karnataka\",\n  \"mangalore\": \"Karnataka\",\n  \"hubballi\": \"Karnataka\",\n  \"hubli\": \"Karnataka\",\n  \"belagavi\": \"Karnataka\",\n  \"belgaum\": \"Karnataka\",\n  \"dharwad\": \"Karnataka\",\n  \"tumakuru\": \"Karnataka\",\n  \"tumkur\": \"Karnataka\",\n  \"nanjangud\": \"Karnataka\",\n  \"shivamogga\": \"Karnataka\",\n  \"shimoga\": \"Karnataka\",\n  \"ballari\": \"Karnataka\",\n  \"bellary\": \"Karnataka\",\n  \"udupi\": \"Karnataka\",\n  \"manipal\": \"Karnataka\",\n\n  // Tamil Nadu\n  \"chennai\": \"Tamil Nadu\",\n  \"madras\": \"Tamil Nadu\",\n  \"coimbatore\": \"Tamil Nadu\",\n  \"madurai\": \"Tamil Nadu\",\n  \"salem\": \"Tamil Nadu\",\n  \"tiruchirappalli\": \"Tamil Nadu\",\n  \"trichy\": \"Tamil Nadu\",\n  \"vellore\": \"Tamil Nadu\",\n  \"hosur\": \"Tamil Nadu\",\n  \"chengalpet\": \"Tamil Nadu\",\n  \"tirunelveli\": \"Tamil Nadu\",\n  \"erode\": \"Tamil Nadu\",\n  \"tiruppur\": \"Tamil Nadu\",\n  \"thanjavur\": \"Tamil Nadu\",\n  \"choladi\": \"Tamil Nadu\",\n\n  // Maharashtra\n  \"mumbai\": \"Maharashtra\",\n  \"bombay\": \"Maharashtra\",\n  \"navi mumbai\": \"Maharashtra\",\n  \"new mumbai\": \"Maharashtra\",\n  \"pune\": \"Maharashtra\",\n  \"nagpur\": \"Maharashtra\",\n  \"nashik\": \"Maharashtra\",\n  \"nasik\": \"Maharashtra\",\n  \"thane\": \"Maharashtra\",\n  \"aurangabad\": \"Maharashtra\",\n  \"chhatrapati sambhajinagar\": \"Maharashtra\",\n  \"sambhajinagar\": \"Maharashtra\",\n  \"kolhapur\": \"Maharashtra\",\n  \"solapur\": \"Maharashtra\",\n  \"amravati\": \"Maharashtra\",\n\n  // West Bengal\n  \"kolkata\": \"West Bengal\",\n  \"calcutta\": \"West Bengal\",\n  \"howrah\": \"West Bengal\",\n  \"durgapur\": \"West Bengal\",\n  \"siliguri\": \"West Bengal\",\n  \"asansol\": \"West Bengal\",\n  \"kharagpur\": \"West Bengal\",\n\n  // Telangana & Andhra Pradesh\n  \"hyderabad\": \"Telangana\",\n  \"secunderabad\": \"Telangana\",\n  \"warangal\": \"Telangana\",\n  \"karimnagar\": \"Telangana\",\n  \"nizamabad\": \"Telangana\",\n  \"visakhapatnam\": \"Andhra Pradesh\",\n  \"vizag\": \"Andhra Pradesh\",\n  \"vijayawada\": \"Andhra Pradesh\",\n  \"guntur\": \"Andhra Pradesh\",\n  \"tirupati\": \"Andhra Pradesh\",\n  \"kakinada\": \"Andhra Pradesh\",\n  \"nellore\": \"Andhra Pradesh\",\n  \"kurnool\": \"Andhra Pradesh\",\n\n  // Gujarat\n  \"ahmedabad\": \"Gujarat\",\n  \"amdavad\": \"Gujarat\",\n  \"surat\": \"Gujarat\",\n  \"vadodara\": \"Gujarat\",\n  \"baroda\": \"Gujarat\",\n  \"rajkot\": \"Gujarat\",\n  \"gandhinagar\": \"Gujarat\",\n  \"bhavnagar\": \"Gujarat\",\n  \"jamnagar\": \"Gujarat\",\n  \"anand\": \"Gujarat\",\n  \"vapi\": \"Gujarat\",\n  \"bharuch\": \"Gujarat\",\n  \"sanand\": \"Gujarat\",\n\n  // Rajasthan\n  \"jaipur\": \"Rajasthan\",\n  \"jodhpur\": \"Rajasthan\",\n  \"udaipur\": \"Rajasthan\",\n  \"kota\": \"Rajasthan\",\n  \"ajmer\": \"Rajasthan\",\n  \"bikaner\": \"Rajasthan\",\n  \"alwar\": \"Rajasthan\",\n\n  // Uttar Pradesh\n  \"lucknow\": \"Uttar Pradesh\",\n  \"kanpur\": \"Uttar Pradesh\",\n  \"ghaziabad\": \"Uttar Pradesh\",\n  \"agra\": \"Uttar Pradesh\",\n  \"varanasi\": \"Uttar Pradesh\",\n  \"banaras\": \"Uttar Pradesh\",\n  \"prayagraj\": \"Uttar Pradesh\",\n  \"allahabad\": \"Uttar Pradesh\",\n  \"meerut\": \"Uttar Pradesh\",\n  \"bareilly\": \"Uttar Pradesh\",\n  \"aligarh\": \"Uttar Pradesh\",\n  \"gorakhpur\": \"Uttar Pradesh\",\n  \"jhansi\": \"Uttar Pradesh\",\n  \"ballia\": \"Uttar Pradesh\",\n\n  // Chandigarh & Punjab\n  \"chandigarh\": \"Chandigarh\",\n  \"mohali\": \"Punjab\",\n  \"sahibzada ajit singh nagar\": \"Punjab\",\n  \"sas nagar\": \"Punjab\",\n  \"ludhiana\": \"Punjab\",\n  \"amritsar\": \"Punjab\",\n  \"jalandhar\": \"Punjab\",\n  \"patiala\": \"Punjab\",\n  \"bathinda\": \"Punjab\",\n  \"moga\": \"Punjab\",\n\n  // Uttarakhand & Himachal Pradesh\n  \"pantnagar\": \"Uttarakhand\",\n  \"dehradun\": \"Uttarakhand\",\n  \"haridwar\": \"Uttarakhand\",\n  \"roorkee\": \"Uttarakhand\",\n  \"haldwani\": \"Uttarakhand\",\n  \"rudrapur\": \"Uttarakhand\",\n  \"shewala khurd\": \"Uttarakhand\",\n  \"shimla\": \"Himachal Pradesh\",\n  \"baddi\": \"Himachal Pradesh\",\n  \"solan\": \"Himachal Pradesh\",\n  \"dharamshala\": \"Himachal Pradesh\",\n  \"tahliwal\": \"Himachal Pradesh\",\n\n  // Kerala\n  \"kochi\": \"Kerala\",\n  \"cochin\": \"Kerala\",\n  \"thiruvananthapuram\": \"Kerala\",\n  \"trivandrum\": \"Kerala\",\n  \"kozhikode\": \"Kerala\",\n  \"calicut\": \"Kerala\",\n  \"thrissur\": \"Kerala\",\n  \"kannur\": \"Kerala\",\n  \"kollam\": \"Kerala\",\n\n  // Odisha, Bihar, Jharkhand, Chhattisgarh, Madhya Pradesh\n  \"bhubaneswar\": \"Odisha\",\n  \"bhubaneshwar\": \"Odisha\",\n  \"cuttack\": \"Odisha\",\n  \"rourkela\": \"Odisha\",\n  \"puri\": \"Odisha\",\n  \"sambalpur\": \"Odisha\",\n  \"mundaamba\": \"Odisha\",\n  \"patna\": \"Bihar\",\n  \"gaya\": \"Bihar\",\n  \"muzaffarpur\": \"Bihar\",\n  \"bhagalpur\": \"Bihar\",\n  \"ranchi\": \"Jharkhand\",\n  \"jamshedpur\": \"Jharkhand\",\n  \"dhanbad\": \"Jharkhand\",\n  \"bokaro\": \"Jharkhand\",\n  \"raipur\": \"Chhattisgarh\",\n  \"bhilai\": \"Chhattisgarh\",\n  \"bilaspur\": \"Chhattisgarh\",\n  \"indore\": \"Madhya Pradesh\",\n  \"bhopal\": \"Madhya Pradesh\",\n  \"jabalpur\": \"Madhya Pradesh\",\n  \"gwalior\": \"Madhya Pradesh\",\n  \"ujjain\": \"Madhya Pradesh\",\n\n  // North-East, Goa, J&K, UTs\n  \"guwahati\": \"Assam\",\n  \"dibrugarh\": \"Assam\",\n  \"silchar\": \"Assam\",\n  \"shillong\": \"Meghalaya\",\n  \"imphal\": \"Manipur\",\n  \"agartala\": \"Tripura\",\n  \"aizawl\": \"Mizoram\",\n  \"kohima\": \"Nagaland\",\n  \"itanagar\": \"Arunachal Pradesh\",\n  \"gangtok\": \"Sikkim\",\n  \"panaji\": \"Goa\",\n  \"panjim\": \"Goa\",\n  \"margao\": \"Goa\",\n  \"vasco da gama\": \"Goa\",\n  \"ponda\": \"Goa\",\n  \"bicholim\": \"Goa\",\n  \"jammu\": \"Jammu and Kashmir\",\n  \"srinagar\": \"Jammu and Kashmir\",\n  \"leh\": \"Ladakh\",\n  \"puducherry\": \"Puducherry\",\n  \"pondicherry\": \"Puducherry\",\n  \"port blair\": \"Andaman and Nicobar Islands\",\n  \"sri vijaya puram\": \"Andaman and Nicobar Islands\"\n};\n\n// All City Spelling / Name Aliases -> Canonical City Name\nconst CITY_ALIASES = {\n  bangalore: \"Bengaluru\",\n  bengaluru: \"Bengaluru\",\n  hubli: \"Hubballi\",\n  hubballi: \"Hubballi\",\n  mangalore: \"Mangaluru\",\n  mangaluru: \"Mangaluru\",\n  mysore: \"Mysuru\",\n  mysuru: \"Mysuru\",\n  belgaum: \"Belagavi\",\n  belagavi: \"Belagavi\",\n  tumkur: \"Tumakuru\",\n  tumakuru: \"Tumakuru\",\n  shimoga: \"Shivamogga\",\n  shivamogga: \"Shivamogga\",\n  bellary: \"Ballari\",\n  ballari: \"Ballari\",\n  aurangabad: \"Chhatrapati Sambhajinagar\",\n  \"chhatrapati sambhajinagar\": \"Chhatrapati Sambhajinagar\",\n  sambhajinagar: \"Chhatrapati Sambhajinagar\",\n  bombay: \"Mumbai\",\n  mumbai: \"Mumbai\",\n  \"new mumbai\": \"Navi Mumbai\",\n  \"navi mumbai\": \"Navi Mumbai\",\n  calcutta: \"Kolkata\",\n  kolkata: \"Kolkata\",\n  madras: \"Chennai\",\n  chennai: \"Chennai\",\n  baroda: \"Vadodara\",\n  vadodara: \"Vadodara\",\n  amdavad: \"Ahmedabad\",\n  ahmedabad: \"Ahmedabad\",\n  gurgaon: \"Gurugram\",\n  gurugram: \"Gurugram\",\n  \"sahibzada ajit singh nagar\": \"Mohali\",\n  \"sas nagar\": \"Mohali\",\n  mohali: \"Mohali\",\n  cochin: \"Kochi\",\n  kochi: \"Kochi\",\n  trivandrum: \"Thiruvananthapuram\",\n  thiruvananthapuram: \"Thiruvananthapuram\",\n  calicut: \"Kozhikode\",\n  kozhikode: \"Kozhikode\",\n  vizag: \"Visakhapatnam\",\n  visakhapatnam: \"Visakhapatnam\",\n  allahabad: \"Prayagraj\",\n  prayagraj: \"Prayagraj\",\n  banaras: \"Varanasi\",\n  varanasi: \"Varanasi\",\n  bhubaneshwar: \"Bhubaneswar\",\n  bhubaneswar: \"Bhubaneswar\",\n  panjim: \"Panaji\",\n  panaji: \"Panaji\",\n  pondicherry: \"Puducherry\",\n  puducherry: \"Puducherry\",\n  \"port blair\": \"Sri Vijaya Puram\",\n  \"sri vijaya puram\": \"Sri Vijaya Puram\"\n};\n\nconst GLOBAL_COUNTRIES = [\n  \"Argentina\", \"Australia\", \"Austria\", \"Bahrain\", \"Bangladesh\", \"Belgium\",\n  \"Brazil\", \"Burkina Faso\", \"Canada\", \"Chile\", \"China\", \"Colombia\", \"Costa Rica\",\n  \"Croatia\", \"Czech Republic\", \"Denmark\", \"Ecuador\", \"Egypt\", \"Estonia\",\n  \"Finland\", \"France\", \"Germany\", \"Ghana\", \"Greece\", \"Hungary\", \"Indonesia\",\n  \"Ireland\", \"Israel\", \"Italy\", \"Ivory Coast\", \"Côte d'Ivoire\", \"Japan\",\n  \"Kenya\", \"Malaysia\", \"Mexico\", \"Morocco\", \"Myanmar\", \"Netherlands\",\n  \"New Zealand\", \"Nigeria\", \"Norway\", \"Pakistan\", \"Panama\", \"Peru\",\n  \"Philippines\", \"Poland\", \"Portugal\", \"Qatar\", \"Romania\", \"Russia\",\n  \"Rwanda\", \"Saudi Arabia\", \"Singapore\", \"Slovakia\", \"Slovenia\", \"South Africa\",\n  \"South Korea\", \"Spain\", \"Sri Lanka\", \"Sweden\", \"Switzerland\", \"Taiwan\",\n  \"Tanzania\", \"Thailand\", \"Turkey\", \"Türkiye\", \"UAE\", \"United Arab Emirates\",\n  \"Uganda\", \"Ukraine\", \"United Kingdom\", \"United States\", \"Uruguay\",\n  \"Venezuela\", \"Vietnam\", \"Zambia\", \"Zimbabwe\"\n];\n\nconst COUNTRY_ALIASES = {\n  usa: \"United States\",\n  \"u.s.a\": \"United States\",\n  \"united states of america\": \"United States\",\n  uk: \"United Kingdom\",\n  \"u.k\": \"United Kingdom\",\n  \"great britain\": \"United Kingdom\",\n  uae: \"United Arab Emirates\",\n  \"cote divoire\": \"Côte d'Ivoire\",\n  \"ivory coast\": \"Ivory Coast\",\n  turkiye: \"Türkiye\",\n  turkey: \"Türkiye\"\n};\n\nconst NOISE_REGEX =\n  /\\b(university|college|institute\\s+of\\s+technology|school\\s+of|professor|b\\.?tech|m\\.?tech|b\\.?e\\.?|m\\.?b\\.?a\\.?|ph\\.?d|alumni|disclaimer|privacy\\s+policy|terms\\s+and\\s+conditions|similar\\s+companies)\\b/i;\n\n// Strict match for explicit reported totals like \"290 locations\" or \"290 offices\"\nconst STRICT_REPORTED_LOC_REGEX =\n  /\\b([1-9]\\d{0,2})\\s+(?:locations|offices)\\b/gi;\n\n// Require explicit international/global operational context to avoid stray matches (like \"Spain\" on an India page)\nconst STRICT_GLOBAL_COUNTRY_CONTEXT_REGEX =\n  /\\b(global|international|overseas|worldwide|abroad|subsidiary|subsidiaries|export|exports|exporting|foreign|countries|continents|global\\s+presence|global\\s+locations|international\\s+presence)\\b/i;\n\nfunction normKey(s) {\n  return String(s || \"\").toLowerCase().replace(/[^a-z0-9]/g, \"\");\n}\n\nfunction escapeRegExp(s) {\n  return String(s || \"\").replace(/[.*+?^${}()|[\\]\\\\]/g, \"\\\\$&\");\n}\n\nfunction toTitleCase(str) {\n  return String(str || \"\")\n    .toLowerCase()\n    .replace(/\\b([a-z])/g, (ch) => ch.toUpperCase());\n}\n\nfunction cleanDomain(raw) {\n  const s = String(raw || \"\")\n    .trim()\n    .toLowerCase()\n    .replace(/^https?:\\/\\//, \"\")\n    .replace(/^www\\./, \"\")\n    .split(\"/\")[0]\n    .replace(/:\\d+$/, \"\")\n    .trim();\n  if (!s || !s.includes(\".\") || /^(none|null|undefined|n\\/a|not found)$/i.test(s)) {\n    return \"\";\n  }\n  const parts = s.split(\".\").filter(Boolean);\n  const lastTwo = parts.slice(-2).join(\".\");\n  const lastThree = parts.length >= 3 ? parts.slice(-3).join(\".\") : \"\";\n  if ([\"co.in\", \"com.in\", \"org.in\", \"net.in\", \"co.uk\", \"com.au\"].includes(lastTwo) && lastThree) {\n    return lastThree;\n  }\n  return lastTwo;\n}\n\nfunction canonicalCity(rawCity) {\n  const k = String(rawCity || \"\").toLowerCase().replace(/\\s+/g, \" \").trim();\n  if (!k) return \"\";\n  if (CITY_ALIASES[k]) return CITY_ALIASES[k];\n  return toTitleCase(k);\n}\n\nfunction canonicalCountry(rawCountry) {\n  const k = String(rawCountry || \"\").toLowerCase().replace(/\\s+/g, \" \").trim();\n  if (!k) return \"\";\n  if (COUNTRY_ALIASES[k]) return COUNTRY_ALIASES[k];\n  return toTitleCase(k);\n}\n\n// 2. Collect search results & carry-over fields\nconst searchResults = [];\nlet latestYear = \"\";\nlet topIndiaUrl = \"\";\nlet topGlobalUrl = \"\";\nlet hasConfirmedGlobal = false;\n\nconst reportedByYear = new Map();\nlet fallbackReportedCount = 0;\n\nconst indiaCitySet = new Set();\nconst indiaStateMap = new Map();\nconst globalCountryMap = new Map();\n\nfunction addIndiaLocation(cityRaw, stateRaw) {\n  const city = canonicalCity(cityRaw);\n  const state = toTitleCase(String(stateRaw || \"\").trim()) || CITY_TO_STATE[city.toLowerCase()] || \"\";\n  if (city) {\n    indiaCitySet.add(city);\n    const resolvedState = state || CITY_TO_STATE[city.toLowerCase()] || \"India\";\n    if (!indiaStateMap.has(resolvedState)) indiaStateMap.set(resolvedState, new Set());\n    indiaStateMap.get(resolvedState).add(city);\n  } else if (state) {\n    if (!indiaStateMap.has(state)) indiaStateMap.set(state, new Set());\n  }\n}\n\nfunction addGlobalCountry(rawC) {\n  const canon = canonicalCountry(rawC);\n  if (!canon || /^india$/i.test(canon)) return;\n  globalCountryMap.set(normKey(canon), canon);\n}\n\nfor (const it of rawItems) {\n  const j = (it && it.json) || {};\n\n  if (j.latestYear && (!latestYear || Number(j.latestYear) > Number(latestYear))) {\n    latestYear = String(j.latestYear);\n  }\n  if (j.topIndiaUrl && !topIndiaUrl) topIndiaUrl = String(j.topIndiaUrl).trim();\n  if (j.topGlobalUrl && !topGlobalUrl) topGlobalUrl = String(j.topGlobalUrl).trim();\n\n  if (Array.isArray(j.indiaUniqueCitiesArray)) {\n    for (const c of j.indiaUniqueCitiesArray) addIndiaLocation(c, \"\");\n  }\n\n  // Only accept pre-extracted global countries when global evidence flag is true (or flag is absent)\n  const itemHasGlobalFlag =\n    j.hasGlobalData === true ||\n    j.hasGlobalEvidence === true ||\n    (j.hasGlobalData === undefined && j.hasGlobalEvidence === undefined);\n\n  if (itemHasGlobalFlag && Array.isArray(j.globalCountriesArray)) {\n    for (const c of j.globalCountriesArray) {\n      addGlobalCountry(c);\n      if (canonicalCountry(c) && !/^india$/i.test(canonicalCountry(c))) {\n        hasConfirmedGlobal = true;\n      }\n    }\n  }\n\n  if (Array.isArray(j.results)) {\n    for (const r of j.results) {\n      searchResults.push({ ...r, _branch: j.branch || \"\", _hasGlobalFlag: itemHasGlobalFlag });\n    }\n  }\n  if (Array.isArray(j[\"Tavily Raw Responses\"])) {\n    for (const resp of j[\"Tavily Raw Responses\"]) {\n      if (resp && Array.isArray(resp.results)) {\n        for (const r of resp.results) {\n          searchResults.push({ ...r, _branch: j.branch || \"\", _hasGlobalFlag: itemHasGlobalFlag });\n        }\n      }\n    }\n  }\n}\n\nconst lockedSeedDomain = cleanDomain(seedDomain);\n\n// 3. Parse search results\nfor (const r of searchResults) {\n  const url = String(r.url || r.link || \"\").trim();\n  const title = String(r.title || \"\");\n  const content = String(r.content || r.snippet || r.text || r.raw_content || \"\");\n  const rDom = cleanDomain(url);\n\n  if (!seedDomain && rDom && !BLOCKED_DOMAINS.has(rDom)) {\n    seedDomain = rDom;\n  }\n\n  const activeDom = lockedSeedDomain || cleanDomain(seedDomain);\n  const combined = `${title}\\n${content}`;\n\n  const years = combined.match(/\\b(202[0-6])\\b/g) || [];\n  let docYear = \"\";\n  for (const y of years) {\n    if (!docYear || Number(y) > Number(docYear)) docYear = String(y);\n    if (!latestYear || Number(y) > Number(latestYear)) latestYear = String(y);\n  }\n  if (!docYear && /2026|25-26/i.test(`${url} ${title}`)) {\n    docYear = \"2026\";\n  }\n\n  const isIndiaUrl = /\\/region-india|india/i.test(url) || r._branch === \"india\";\n  if (url && !topIndiaUrl && activeDom && rDom === activeDom && isIndiaUrl) {\n    topIndiaUrl = url;\n  }\n  if (url && !topGlobalUrl && activeDom && rDom === activeDom && !isIndiaUrl) {\n    topGlobalUrl = url;\n  }\n\n  const hasGlobalSignalInDoc = STRICT_GLOBAL_COUNTRY_CONTEXT_REGEX.test(combined);\n  if (hasGlobalSignalInDoc) {\n    hasConfirmedGlobal = true;\n  }\n\n  const lines = combined.split(/\\r?\\n/);\n  for (const rawLine of lines) {\n    const line = rawLine.trim();\n    if (!line || NOISE_REGEX.test(line)) continue;\n\n    // Strict extraction of explicit reported totals\n    STRICT_REPORTED_LOC_REGEX.lastIndex = 0;\n    let locMatch;\n    while ((locMatch = STRICT_REPORTED_LOC_REGEX.exec(line)) !== null) {\n      const num = Number(locMatch[1]);\n      if (num > 0 && num <= 1000 && !(num >= 1980 && num <= 2030)) {\n        if (docYear) {\n          const prev = reportedByYear.get(docYear) || 0;\n          if (num > prev) reportedByYear.set(docYear, num);\n        } else if (num > fallbackReportedCount) {\n          fallbackReportedCount = num;\n        }\n      }\n    }\n\n    const normalizedLine = line.includes(\"|\")\n      ? line.split(\"|\").map((p) => p.trim()).filter(Boolean).join(\" | \")\n      : line;\n\n    // India cities & states\n    const isMarkdownCityHeading = /^#{1,4}\\s+/i.test(normalizedLine);\n    for (const [cityKey, mappedState] of Object.entries(CITY_TO_STATE)) {\n      const re = new RegExp(`\\\\b${escapeRegExp(cityKey)}\\\\b`, \"i\");\n      if (re.test(normalizedLine)) {\n        const hasContext =\n          isMarkdownCityHeading ||\n          /\\b(india|office|address|headquarters|hq|branch|centre|center|hub|city|state|pincode|pin\\s*code|delivery\\s*areas|karnataka|maharashtra|tamil\\s*nadu|uttar\\s*pradesh|gujarat|west\\s*bengal|telangana|rajasthan|haryana|punjab|uttarakhand|kerala|odisha|jharkhand|bihar|chhattisgarh|madhya\\s*pradesh|andhra\\s*pradesh|assam|goa)\\b/i.test(\n            normalizedLine\n          ) ||\n          normalizedLine.includes(\"|\");\n        if (hasContext) {\n          addIndiaLocation(cityKey, mappedState);\n        }\n      }\n    }\n\n    // Global countries (outside India) — only when real global/international context is present\n    const lineHasGlobalContext =\n      STRICT_GLOBAL_COUNTRY_CONTEXT_REGEX.test(normalizedLine) ||\n      (r._branch === \"global\" && hasGlobalSignalInDoc);\n\n    if (lineHasGlobalContext) {\n      for (const c of GLOBAL_COUNTRIES) {\n        const re = new RegExp(`\\\\b${escapeRegExp(c)}\\\\b`, \"i\");\n        if (re.test(normalizedLine)) {\n          addGlobalCountry(c);\n        }\n      }\n      for (const alias of Object.keys(COUNTRY_ALIASES)) {\n        const re = new RegExp(`\\\\b${escapeRegExp(alias)}\\\\b`, \"i\");\n        if (re.test(normalizedLine)) {\n          addGlobalCountry(alias);\n        }\n      }\n    }\n  }\n}\n\n// If no real global/international evidence was found, clear any stray global country matches\nif (!hasConfirmedGlobal) {\n  globalCountryMap.clear();\n}\n\n// 4. Clean fallback URLs (avoid aggregator URLs when non-blocked URL exists)\nconst nonBlockedResults = searchResults.filter((r) => {\n  const u = String(r.url || r.link || \"\").trim();\n  const d = cleanDomain(u);\n  return u && d && !BLOCKED_DOMAINS.has(d);\n});\n\nif (!topIndiaUrl) {\n  const indNonBlocked = nonBlockedResults.find((r) => /india/i.test(String(r.url || \"\")));\n  const anyInd = searchResults.find((r) => /india/i.test(String(r.url || \"\")));\n  topIndiaUrl = (indNonBlocked && indNonBlocked.url) || (anyInd && anyInd.url) || \"Not Found\";\n}\n\nif (!topGlobalUrl) {\n  const globNonBlocked = nonBlockedResults.find((r) => !/india/i.test(String(r.url || \"\")));\n  topGlobalUrl =\n    (globNonBlocked && globNonBlocked.url) ||\n    (nonBlockedResults[0] && nonBlockedResults[0].url) ||\n    (searchResults[0] && searchResults[0].url) ||\n    \"Not Found\";\n}\n\n// 5. Finalize fields in exact sequence\nconst finalCompanyName =\n  seedBrand ||\n  (seedExact\n    ? seedExact\n        .replace(/\\s+(India\\s+)?(Private\\s+Limited|Pvt\\.?\\s*Ltd\\.?|Limited|Ltd\\.?|Corporation|Corp\\.?|Inc\\.?)$/i, \"\")\n        .trim()\n    : \"Unknown Company\");\nconst finalFullName = seedExact || finalCompanyName;\nconst finalDomain = cleanDomain(seedDomain) || \"Not Found\";\nconst finalYear = latestYear || \"Not Found\";\n\n// Prefer reported location count from the latest available year\nlet resolvedReportedCount = 0;\nif (reportedByYear.size > 0) {\n  const sortedYears = Array.from(reportedByYear.keys()).sort((a, b) => Number(b) - Number(a));\n  resolvedReportedCount = reportedByYear.get(sortedYears[0]) || 0;\n}\nif (!resolvedReportedCount && fallbackReportedCount > 0) {\n  resolvedReportedCount = fallbackReportedCount;\n}\n\n// Deduplicate 'Delhi' when 'New Delhi' is present + apply canonical city set\nconst hasNewDelhi = indiaCitySet.has(\"New Delhi\");\nconst dedupedCities = Array.from(\n  new Set(\n    Array.from(indiaCitySet)\n      .map((c) => canonicalCity(c))\n      .filter((c) => c && !(hasNewDelhi && c === \"Delhi\"))\n  )\n).sort((a, b) => a.localeCompare(b));\n\nconst stateEntries = Array.from(indiaStateMap.entries())\n  .map(([st, cSet]) => {\n    const cList = Array.from(\n      new Set(\n        Array.from(cSet)\n          .map((c) => canonicalCity(c))\n          .filter((c) => c && !(hasNewDelhi && c === \"Delhi\"))\n      )\n    ).sort((a, b) => a.localeCompare(b));\n    return { state: st, cities: cList };\n  })\n  .filter((x) => x.cities.length > 0 || x.state !== \"India\")\n  .sort((a, b) => a.state.localeCompare(b.state));\n\nconst indiaStatesCount = stateEntries.length;\nconst indiaUniqueCitiesCount = dedupedCities.length;\nconst indiaStatesAndCities = stateEntries.length\n  ? stateEntries.map((x) => `${x.state}: ${x.cities.join(\", \")}`).join(\" | \")\n  : \"Not Found\";\nconst indiaUniqueCitiesList = dedupedCities.length ? dedupedCities.join(\", \") : \"Not Found\";\n\nconst sortedCountries = Array.from(globalCountryMap.values()).sort((a, b) => a.localeCompare(b));\nconst globalCountriesCount = sortedCountries.length;\nconst globalCountriesList = sortedCountries.length ? sortedCountries.join(\", \") : \"Not Found\";\n\n// Combined total: India unique cities + Global countries\nconst totalCompanyLocationsGlobal = indiaUniqueCitiesCount + globalCountriesCount;\nconst reportedLocationsCount = resolvedReportedCount > 0 ? resolvedReportedCount : \"Not Found\";\n\n// 6. Sequence-wise vertical rows for Google Sheet\nconst rows = [\n  [\"Company Name\", finalCompanyName],\n  [\"Full Name\", finalFullName],\n  [\"Domain\", finalDomain],\n  [\"Latest Reporting Year\", finalYear],\n  [\"Reported Locations Count\", reportedLocationsCount],\n  [\"Total Company Locations (Global)\", totalCompanyLocationsGlobal],\n  [\"India States Count\", indiaStatesCount],\n  [\"India Unique Cities Count\", indiaUniqueCitiesCount],\n  [\"India States & Cities\", indiaStatesAndCities],\n  [\"India Unique Cities List\", indiaUniqueCitiesList],\n  [\"Top Source URL\", topIndiaUrl],\n  [\"Global Countries Count\", globalCountriesCount],\n  [\"Global Countries List\", globalCountriesList],\n  [\"Global Source URL\", topGlobalUrl],\n];\n\nreturn rows.map(([field, value]) => ({\n  json: {\n    \"Company Name\": finalCompanyName,\n    \"Full Name\": finalFullName,\n    \"Domain\": finalDomain,\n    \"Field\": field,\n    \"Value\": value,\n  },\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1648,
+        -288
+      ],
+      "id": "e094101b-5212-48af-ac9e-3c281b73df88",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/actors/b2bsearch~b2b-leads-finder/run-sync-get-dataset-items?token=Your_API_KEY",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n{\n  \"companyDomains\": [\n    `${ $json.official_domain }`\n  ],\n  \"countries\": [\n    \"IN\"\n  ],\n  \"includePhones\": false,\n  \"includeSocialLinks\": true,\n  \"jobTitles\": [\n    \"head of sales\",\n    \"vp sales\",\n    \"vp of sales\",\n    \"sales director\",\n    \"head of marketing\",\n    \"vp marketing\",\n    \"vp of marketing\",\n    \"marketing director\"\n  ],\n  \"maxResults\": 25,\n  \"previewOnly\": false\n}\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        976,
+        -96
+      ],
+      "id": "18655309-3e7b-4ee3-8126-c2d2d0c19a8f",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cleanStr = (val) => (typeof val === 'string' ? val.trim() : '');\nconst cleanVal = (val) => (val === null || val === undefined ? '' : val);\n\nconst items = $input.all();\nconst output = [];\nlet seqNo = 1;\n\nfor (const item of items) {\n  const raw = item.json;\n  const records = Array.isArray(raw)\n    ? raw\n    : Array.isArray(raw?.data)\n      ? raw.data\n      : [raw];\n\n  for (const r of records) {\n    if (!r || typeof r !== 'object') continue;\n\n    const status = cleanStr(r._status);\n    const fullName = cleanStr(r.fullName);\n    if (status !== 'found' || !fullName) continue;\n\n    const startYear = cleanVal(r.positionStartYear);\n    const firstYear = cleanVal(r.firstPositionYear);\n    const primaryCompany = cleanStr(r.primaryCompany);\n    const companyName = cleanStr(r.companyName);\n\n    const hasMismatch =\n      primaryCompany &&\n      companyName &&\n      primaryCompany.toLowerCase() !== companyName.toLowerCase();\n\n    let tenureStatus = '';\n    if (startYear) {\n      tenureStatus =\n        `${startYear} - Present (` +\n        (hasMismatch ? `Verify: Primary Company = ${primaryCompany}` : 'Active') +\n        (firstYear ? `; career since ${firstYear}` : '') +\n        ')';\n    } else if (hasMismatch) {\n      tenureStatus = `Verify: Primary Company = ${primaryCompany}`;\n    }\n\n    const row = {\n      No: seqNo++,\n      'Full Name': fullName,\n      'Job Title': cleanStr(r.jobTitle),\n      'Company Name': companyName,\n      'Company Domain': cleanStr(r.companyDomain),\n      'Company Industry': cleanStr(r.companyIndustry),\n      'Company City': cleanStr(r.companyCity),\n      'Tenure & Status': tenureStatus,\n      'Email Type': cleanStr(r.emailType),\n      Email: cleanStr(r.email),\n      'Work Email': cleanStr(r.workEmail),\n      'Personal Email': cleanStr(r.personalEmail),\n      'LinkedIn URL': cleanStr(r.linkedinUrl),\n      Location: cleanStr(r.location),\n      Seniority: cleanVal(r.seniority),\n      Headline: cleanStr(r.headline),\n      'Connections Count': cleanVal(r.connectionsCount),\n      'Position Start Year': startYear,\n      'First Position Year': firstYear,\n      'Total Experience Years': cleanVal(r.totalExperienceYears),\n      'Company Size': cleanVal(r.companySize),\n      'Funding Stage': cleanVal(r.fundingStage),\n      'Last Funding Date': cleanVal(r.lastFundingDate),\n      'Last Funding Amount (USD)': cleanVal(r.lastFundingAmountUsd),\n      'Primary Company': primaryCompany,\n      'Updated At': cleanVal(r.updatedAt),\n      'Country Code': cleanStr(r.countryCode)\n    };\n\n    for (const key of Object.keys(row)) {\n      if (row[key] === undefined) row[key] = '';\n    }\n\n    output.push({ json: row });\n  }\n}\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        -96
+      ],
+      "id": "66c84357-c53f-4ade-9f53-f993adbd90ba",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/actors/b2bsearch~b2b-leads-finder/run-sync-get-dataset-items?token=YOUR_API_KEY",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n{\n  \"companyDomains\": [\n    `${ $json.official_domain }`\n  ],\n  \"countries\": [\n    \"US\",\n    \"CA\",\n    \"GB\",\n    \"DE\",\n    \"FR\",\n    \"NL\",\n    \"IE\",\n    \"CH\",\n    \"SG\",\n    \"AU\",\n    \"JP\",\n    \"AE\"\n  ],\n  \"includePhones\": false,\n  \"includeSocialLinks\": true,\n  \"jobTitles\": [\n    \"head of sales\",\n    \"vp sales\",\n    \"vp of sales\",\n    \"sales director\",\n    \"head of marketing\",\n    \"vp marketing\",\n    \"vp of marketing\",\n    \"marketing director\"\n  ],\n  \"maxResults\": 25,\n  \"previewOnly\": false\n}\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        976,
+        416
+      ],
+      "id": "744e2b4f-ea83-4484-a6fa-6a8928498e22",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cleanStr = (val) => (typeof val === 'string' ? val.trim() : '');\nconst cleanVal = (val) => (val === null || val === undefined ? '' : val);\n\nconst hasVal = (val) => {\n  if (val === null || val === undefined) return false;\n  if (typeof val === 'string') return val.trim() !== '';\n  return true;\n};\n\nconst getDomain = (email) => {\n  const s = cleanStr(email).toLowerCase();\n  const atIdx = s.indexOf('@');\n  return atIdx > -1 ? s.slice(atIdx + 1) : '';\n};\n\nconst items = $input.all();\nconst output = [];\nconst seenKeys = new Set();\nlet seqNo = 1;\n\nfor (const item of items) {\n  const raw = item.json;\n  const records = Array.isArray(raw)\n    ? raw\n    : Array.isArray(raw?.data)\n      ? raw.data\n      : [raw];\n\n  for (const r of records) {\n    if (!r || typeof r !== 'object') continue;\n\n    const status = cleanStr(r._status);\n    const fullName = cleanStr(r.fullName);\n    if (status !== 'found' || !fullName) continue;\n\n    const linkedinUrl = cleanStr(r.linkedinUrl);\n    const workEmail = cleanStr(r.workEmail);\n    const personalEmail = cleanStr(r.personalEmail);\n    const email = cleanStr(r.email);\n    const emailType = cleanStr(r.emailType);\n\n    const dedupeKey =\n      linkedinUrl.toLowerCase() ||\n      workEmail.toLowerCase() ||\n      email.toLowerCase() ||\n      `${fullName.toLowerCase()}|${cleanStr(r.jobTitle).toLowerCase()}`;\n\n    if (seenKeys.has(dedupeKey)) continue;\n    seenKeys.add(dedupeKey);\n\n    const startYear = cleanVal(r.positionStartYear);\n    const firstYear = cleanVal(r.firstPositionYear);\n\n    // Company fields: only keep if actually present in payload; never guess or fill\n    const hasCompany =\n      hasVal(r.companyName) ||\n      hasVal(r.companyDomain) ||\n      hasVal(r.companyIndustry) ||\n      hasVal(r.companyCity) ||\n      hasVal(r.companySize);\n\n    const companyName = hasCompany ? cleanStr(r.companyName) : '';\n    const companyDomain = hasCompany ? cleanStr(r.companyDomain).toLowerCase() : '';\n    const companyIndustry = hasCompany ? cleanStr(r.companyIndustry) : '';\n    const companyCity = hasCompany ? cleanStr(r.companyCity) : '';\n    const companySize = hasCompany ? cleanVal(r.companySize) : '';\n\n    const primaryCompany = cleanStr(r.primaryCompany);\n    const countryCode = cleanStr(r.countryCode).toLowerCase();\n\n    const notes = [];\n\n    // 1. Primary Company mismatch check (only when both exist)\n    if (\n      primaryCompany &&\n      companyName &&\n      primaryCompany.toLowerCase() !== companyName.toLowerCase()\n    ) {\n      notes.push(`Verify: Primary Company = ${primaryCompany}`);\n    }\n\n    // 2. Work email domain mismatch check (only when both exist)\n    const workDomain = getDomain(workEmail);\n    if (workDomain && companyDomain && workDomain !== companyDomain) {\n      notes.push(`Verify: Work Email Domain = ${workDomain}`);\n    }\n\n    // 3. Missing company guard note (without filling fake company fields)\n    if (!hasCompany) {\n      notes.push('Verify: Missing Company Data');\n    }\n\n    // 4. Partial / truncated record guard\n    const isTruncated = !cleanStr(r.updatedAt) && !linkedinUrl;\n    if (isTruncated) {\n      notes.push('Verify: Incomplete/Truncated JSON');\n    }\n\n    let tenureStatus = '';\n    if (startYear) {\n      const baseState = notes.length ? notes.join(' | ') : 'Active';\n      tenureStatus =\n        `${startYear} - Present (${baseState}` +\n        (firstYear ? `; career since ${firstYear}` : '') +\n        ')';\n    } else if (notes.length) {\n      tenureStatus = notes.join(' | ');\n    }\n\n    const row = {\n      No: seqNo++,\n      'Full Name': fullName,\n      'Job Title': cleanStr(r.jobTitle),\n      'Company Name': companyName,\n      'Company Domain': companyDomain,\n      'Company Industry': companyIndustry,\n      'Company City': companyCity,\n      'Tenure & Status': tenureStatus,\n      'Email Type': emailType,\n      Email: email,\n      'Work Email': workEmail,\n      'Personal Email': personalEmail,\n      'LinkedIn URL': linkedinUrl,\n      Location: cleanStr(r.location),\n      Seniority: cleanVal(r.seniority),\n      Headline: cleanStr(r.headline),\n      'Connections Count': cleanVal(r.connectionsCount),\n      'Position Start Year': startYear,\n      'First Position Year': firstYear,\n      'Total Experience Years': cleanVal(r.totalExperienceYears),\n      'Company Size': companySize,\n      'Funding Stage': hasCompany ? cleanVal(r.fundingStage) : '',\n      'Last Funding Date': hasCompany ? cleanVal(r.lastFundingDate) : '',\n      'Last Funding Amount (USD)': hasCompany ? cleanVal(r.lastFundingAmountUsd) : '',\n      'Primary Company': primaryCompany,\n      'Updated At': cleanVal(r.updatedAt),\n      'Country Code': countryCode\n    };\n\n    for (const key of Object.keys(row)) {\n      if (row[key] === undefined) row[key] = '';\n    }\n\n    output.push({ json: row });\n  }\n}\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        416
+      ],
+      "id": "9aed38f3-9cc6-4119-b4dd-9cd7cfff5c0a",
+      "name": "Code in JavaScript4"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU",
+          "mode": "list",
+          "cachedResultName": "company  Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1017943477,
+          "mode": "list",
+          "cachedResultName": "Lead Data - OUT OF IN",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit#gid=1017943477"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "No",
+              "displayName": "No",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Job Title",
+              "displayName": "Job Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company Domain",
+              "displayName": "Company Domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company Industry",
+              "displayName": "Company Industry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company City",
+              "displayName": "Company City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tenure & Status",
+              "displayName": "Tenure & Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email Type",
+              "displayName": "Email Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Work Email",
+              "displayName": "Work Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Personal Email",
+              "displayName": "Personal Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "LinkedIn URL",
+              "displayName": "LinkedIn URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Seniority",
+              "displayName": "Seniority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Headline",
+              "displayName": "Headline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Connections Count",
+              "displayName": "Connections Count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Position Start Year",
+              "displayName": "Position Start Year",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "First Position Year",
+              "displayName": "First Position Year",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Total Experience Years",
+              "displayName": "Total Experience Years",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company Size",
+              "displayName": "Company Size",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Funding Stage",
+              "displayName": "Funding Stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Last Funding Date",
+              "displayName": "Last Funding Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Last Funding Amount (USD)",
+              "displayName": "Last Funding Amount (USD)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Primary Company",
+              "displayName": "Primary Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Updated At",
+              "displayName": "Updated At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Country Code",
+              "displayName": "Country Code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1424,
+        416
+      ],
+      "id": "4749f792-0d4a-4fdf-ae07-64fd4b578630",
+      "name": "Foreign Data",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UQqa7bsNhqHLn8I6",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU",
+          "mode": "list",
+          "cachedResultName": "company  Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2142179593,
+          "mode": "list",
+          "cachedResultName": "Lead Data -IN",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit#gid=2142179593"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Job Title",
+              "displayName": "Job Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company Domain",
+              "displayName": "Company Domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company Industry",
+              "displayName": "Company Industry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company City",
+              "displayName": "Company City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tenure & Status",
+              "displayName": "Tenure & Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email Type",
+              "displayName": "Email Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Work Email",
+              "displayName": "Work Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Personal Email",
+              "displayName": "Personal Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "LinkedIn URL",
+              "displayName": "LinkedIn URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Seniority",
+              "displayName": "Seniority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Headline",
+              "displayName": "Headline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Connections Count",
+              "displayName": "Connections Count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Position Start Year",
+              "displayName": "Position Start Year",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "First Position Year",
+              "displayName": "First Position Year",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Total Experience Years",
+              "displayName": "Total Experience Years",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company Size",
+              "displayName": "Company Size",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Funding Stage",
+              "displayName": "Funding Stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Last Funding Date",
+              "displayName": "Last Funding Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Last Funding Amount (USD)",
+              "displayName": "Last Funding Amount (USD)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Primary Company",
+              "displayName": "Primary Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Updated At",
+              "displayName": "Updated At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Country Code",
+              "displayName": "Country Code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1424,
+        -96
+      ],
+      "id": "623d61f9-9dc7-4bf4-9658-792a45aea9cc",
+      "name": "India Data",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UQqa7bsNhqHLn8I6",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ ($json.location || '').toLowerCase().trim() }}",
+                    "rightValue": "india",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "859f42ff-061d-4faf-b8bf-2ad1bd252c75"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "India"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "361fad5a-2408-4896-8fab-e226aa0e8734",
+                    "leftValue": "={{ ((($json.location || '').toLowerCase().trim() === 'global') && Boolean($json.has_global_presence)).toString() }}",
+                    "rightValue": "true",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Global"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "51d8cab7-438a-43db-bb76-35e225ac6b5b",
+                    "leftValue": "={{ ($json.location || '').trim() }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "empty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Both"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": 2
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        528,
+        32
+      ],
+      "id": "c50c5df5-db5e-4331-8bcc-c0725e644692",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Research this company for a Northwind Data pre-call sales brief using ONE Tavily search:\n\n- Exact Company Name: {{ $json.exact_company_name }}\n- Brand Name: {{ $json.brand_name }}\n- Official Domain: {{ $json.official_domain }}\n- Global Presence: {{ $json.has_global_presence }}\n- Location: {{ $json.location }}\n- Footprint Summary: {{ JSON.stringify($json.footprint_summary) }}\n- Contacts Count: {{ $json.contacts_count }}\n- Top Contacts Sample: {{ JSON.stringify($json.top_contacts) }}\n\nSearch query style: \"{{ $json.brand_name }} {{ $json.official_domain }} products services funding news\"\n\nReturn ONLY valid JSON with these exact 4 keys:\ncompany_context, latest_news_and_funding, products_and_services, how_northwind_can_help",
+        "options": {
+          "systemMessage": "=You are an enterprise B2B sales research analyst preparing a pre-call sales brief for Northwind Data.\n\nRules:\n1. Perform at most ONE Tavily search per company; do not loop or run redundant queries.\n2. Ground all claims strictly in the provided input JSON (company metadata, footprint_summary, top_contacts) and the single Tavily search result. Never invent funding figures, dates, product SKUs, or office counts.\n3. If recent news, funding, or specific product details are not found in the search result, explicitly state that no recent verified update was found rather than guessing.\n4. Keep each field concise, factual, and call-ready for an SDR (mention relevant India/global footprint or senior contacts only when directly useful for outreach).\n5. Output ONLY valid raw JSON—no markdown fences (no ```json), no preamble, no trailing commentary.\n6. Return exact keys only:\n   - \"company_context\"\n   - \"latest_news_and_funding\"\n   - \"products_and_services\"\n   - \"how_northwind_can_help\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2544,
+        -144
+      ],
+      "id": "d206642d-acdc-4857-8a08-ccefa41fe917",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "query": "={{ $json.brand_name }} {{ $json.official_domain }} overview products services latest news funding 2026",
+        "topic": "general",
+        "timeRange": "any",
+        "searchDepth": "advanced",
+        "includeDomains": "=",
+        "excludeDomains": "=",
+        "options": {
+          "max_results": 5,
+          "search_depth": "advanced"
+        }
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 2.1,
+      "position": [
+        2688,
+        96
+      ],
+      "id": "6859112d-3e81-4998-91f0-af9923e21e74",
+      "name": "Search the web in Tavily1",
+      "credentials": {
+        "tavilyApi": {
+          "id": "uB0WEBMioqkZFZXY",
+          "name": "Tavily account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU",
+          "mode": "list",
+          "cachedResultName": "company  Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2142179593,
+          "mode": "list",
+          "cachedResultName": "Lead Data -IN",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit#gid=2142179593"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "=Company Name",
+              "lookupValue": "={{ $json.brand_name || $('Edit Fields').first()?.json?.brand_name || $json.company_name || '' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3120,
+        -192
+      ],
+      "id": "b303437c-5612-4daf-8fa4-39c7d3300c77",
+      "name": "Read_Data-IN",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UQqa7bsNhqHLn8I6",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        3344,
+        -144
+      ],
+      "id": "3075a6ff-82ab-4e7e-a634-52e12830de3c",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU",
+          "mode": "list",
+          "cachedResultName": "company  Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1017943477,
+          "mode": "list",
+          "cachedResultName": "Lead Data - OUT OF IN",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit#gid=1017943477"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Company Name",
+              "lookupValue": "={{ $json.brand_name || $('Edit Fields').first()?.json?.brand_name || $json.company_name || '' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3120,
+        0
+      ],
+      "id": "83f2415c-564f-4ef1-8ff3-c9361c5c7574",
+      "name": "Read_Data-GLB",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UQqa7bsNhqHLn8I6",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\n// Yeh company research aur pre_call_script seedha Code in JavaScript7 se uthayega\nconst brief = (() => {\n  try { return $('Code in JavaScript7').first().json || {}; } catch (e) { return {}; }\n})();\n\nconst seen = new Set();\nconst out = [];\n\nfor (const item of items) {\n  const j = item.json || {};\n  const leadName = String(j['Full Name'] || '').trim();\n  const designation = String(j['Job Title'] || '').trim();\n  const countryCode = String(j['Country Code'] || '').trim().toUpperCase();\n  const email = String(j['Work Email'] || j['Email'] || j['Personal Email'] || '').trim();\n\n  // Blank ya duplicate lead skip karo\n  if (!leadName) continue;\n  const key = `${leadName.toLowerCase()}|${designation.toLowerCase()}`;\n  if (seen.has(key)) continue;\n  seen.add(key);\n\n  out.push({\n    json: {\n      // Sheet se aane wale lead fields\n      lead_name: leadName,\n      designation: designation,\n      country_code: countryCode,\n      lead_email: email,\n\n      // By default sabka status PENDING\n      call_status: 'PENDING',\n\n      // Code in JavaScript7 se aane wale company brief fields\n      company_name: brief.company_name || j['Company Name'] || '',\n      domain: brief.domain || j['Company Domain'] || '',\n      company_context: brief.company_context || '',\n      latest_news_and_funding: brief.latest_news_and_funding || '',\n      products_and_services: brief.products_and_services || '',\n      how_northwind_can_help: brief.how_northwind_can_help || '',\n      pre_call_script: brief.pre_call_script || ''\n    }\n  });\n}\n\n// India (IN) pehle, baaki uske baad\nout.sort((a, b) => (a.json.country_code === 'IN' ? 0 : 1) - (b.json.country_code === 'IN' ? 0 : 1));\n\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3568,
+        -144
+      ],
+      "id": "86fe4128-b73b-4571-a3b6-3c0d34a81641",
+      "name": "Code in JavaScript5"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst out = [];\n\nfor (const item of items) {\n  const j = item.json || {};\n  let parsed = {};\n\n  if (j.output && typeof j.output === 'object') {\n    parsed = j.output;\n  } else if (typeof j.output === 'string') {\n    const cleaned = j.output.replace(/^```json\\s*/i, '').replace(/\\s*```$/i, '').trim();\n    try {\n      parsed = JSON.parse(cleaned);\n    } catch (e) {\n      parsed = { company_context: j.output };\n    }\n  } else {\n    parsed = j;\n  }\n\n  const editFields = (() => {\n    try { return $('Edit Fields').first().json || {}; } catch (e) { return {}; }\n  })();\n\n  const companyName =\n    editFields.exact_company_name ||\n    editFields.brand_name ||\n    j.company_name ||\n    'Target Company';\n\n  const domain =\n    editFields.official_domain ||\n    j.domain ||\n    '';\n\n  const cleanText = (val) => {\n    if (!val) return '';\n    const arr = Array.isArray(val)\n      ? val\n      : String(val).split(/\\r?\\n/);\n    return arr\n      .map((line) => String(line).replace(/^\\s*[•\\-*]\\s*/, '').trim())\n      .filter(Boolean)\n      .join(' | ');\n  };\n\n  const firstPoint = (val) => {\n    if (!val) return '';\n    const arr = Array.isArray(val) ? val : String(val).split(/\\r?\\n/);\n    return (arr[0] || '').replace(/^\\s*[•\\-*]\\s*/, '').replace(/\\.$/, '').trim();\n  };\n\n  const companyContext = String(parsed.company_context || '').trim();\n  const latestNewsText = cleanText(parsed.latest_news_and_funding);\n  const productsText = cleanText(parsed.products_and_services);\n  const northwindHelpText = cleanText(parsed.how_northwind_can_help);\n\n  const hookLine = firstPoint(parsed.latest_news_and_funding) || 'your recent initiatives and growth plans';\n  const pitchLine = firstPoint(parsed.how_northwind_can_help) || 'verified decision-maker contacts and global/India office footprint mapping';\n\n  const preCallScript = [\n    `Opening: Hi, this is [Your Name] calling from Northwind Data regarding ${companyName}.`,\n    `Context: I was reviewing ${companyName} — ${companyContext}`,\n    `Why Now: I noticed ${hookLine}.`,\n    `How We Help: At Northwind Data, we help teams like yours with ${pitchLine.toLowerCase()}.`,\n    `Question: Are you currently focusing on India or global outreach for this?`\n  ].join('\\n');\n\n  out.push({\n    json: {\n      company_name: companyName,\n      domain,\n      company_context: companyContext,\n      latest_news_and_funding: latestNewsText,\n      products_and_services: productsText,\n      how_northwind_can_help: northwindHelpText,\n      pre_call_script: preCallScript\n    }\n  });\n}\n\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2896,
+        -144
+      ],
+      "id": "9fcd8735-4e93-4de6-99be-4b9016454502",
+      "name": "Code in JavaScript7"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f9fdfd5b-2fed-485a-b087-0e1cba682d45",
+              "leftValue": "={{ $json.call_status }}",
+              "rightValue": "PENDING",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        4464,
+        -192
+      ],
+      "id": "04b5d2f5-0903-4e98-9410-4c70140ce096",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nconst brief = (() => {\n  try {\n    return $('Code in JavaScript7').first().json || {};\n  } catch (e) {\n    return {};\n  }\n})();\n\nconst clean = (val, max = 140) =>\n  String(val ?? '')\n    .replace(/\\[Your Name\\]/gi, 'Alex')\n    .replace(/[^\\x20-\\x7E]/g, ' ')\n    .replace(/\\s+/g, ' ')\n    .trim()\n    .slice(0, max);\n\nconst pick = (obj, keys, max = 140) => {\n  for (const k of keys) {\n    const v = obj?.[k];\n    if (v !== undefined && v !== null && String(v).trim() !== '') {\n      return clean(v, max);\n    }\n  }\n  return '';\n};\n\nconst isValidUrl = (u) => /^https?:\\/\\//i.test(String(u || '').trim());\n\nconst out = [];\n\nfor (const item of items) {\n  const j = item?.json || {};\n  const payload = j.body && typeof j.body === 'object' ? { ...j.body, ...j } : j;\n\n  const leadName = pick(payload, ['lead_name', 'Full Name', 'full_name', 'name'], 50);\n  const designation = pick(payload, ['designation', 'Job Title', 'job_title', 'title'], 60);\n  const companyName = clean(\n    brief.company_name || pick(payload, ['company_name', 'Company Name', 'company'], 60),\n    60\n  );\n  const countryCode = pick(payload, ['country_code', 'Country Code', 'country'], 10);\n  const domain = clean(\n    brief.domain || pick(payload, ['domain', 'Company Domain', 'website'], 50),\n    50\n  );\n  const leadEmail = pick(\n    payload,\n    ['lead_email', 'Work Email', 'Email', 'Personal Email', 'email'],\n    80\n  ).toLowerCase();\n  const companyContext = clean(\n    brief.company_context || payload.company_context || '',\n    150\n  );\n  const scriptHook = clean(\n    brief.pre_call_script || payload.pre_call_script || '',\n    150\n  );\n\n  const params = {\n    agent_id: 'agent_4901mak8z4cees2r3t1eppaaw7qm',\n    var_lead_name: leadName,\n    var_designation: designation,\n    var_company_name: companyName,\n    var_country_code: countryCode,\n    var_domain: domain,\n    var_lead_email: leadEmail,\n    var_company_context: companyContext,\n    var_script_hook: scriptHook\n  };\n\n  const queryString = Object.entries(params)\n    .filter(([, v]) => v !== '')\n    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)\n    .join('&');\n\n  const generatedUrl = `https://elevenlabs.io/app/talk-to?${queryString}`;\n  const existingUrl = pick(payload, ['call_url', 'callUrl', 'Call URL', 'url'], 500);\n  const callUrl = isValidUrl(existingUrl) ? existingUrl : generatedUrl;\n\n  if (!leadEmail) continue;\n\n  out.push({\n    json: {\n      lead_email: leadEmail,\n      call_url: callUrl,\n      call_status: 'READY'\n    }\n  });\n}\n\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4912,
+        -192
+      ],
+      "id": "5b433beb-9523-493a-93d8-f2b959a5d50a",
+      "name": "Code in JavaScript8"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "c8c8eda1-5335-4fb4-ad56-4c6c80c1518b",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -496,
+        864
+      ],
+      "id": "dbda3d46-4f5d-4b95-b1dc-dbeb68475195",
+      "name": "Webhook1",
+      "webhookId": "c8c8eda1-5335-4fb4-ad56-4c6c80c1518b"
+    },
+    {
+      "parameters": {
+        "jsCode": "const root = Array.isArray($input.all()) && $input.all().length\n  ? ($input.first().json ?? {})\n  : ($json ?? {});\n\nconst body = root.body ?? root;\nconst data = body.data ?? {};\nconst analysis = data.analysis ?? {};\nconst metadata = data.metadata ?? {};\nconst sentiment = analysis.sentiment_analysis ?? {};\nconst initData = data.conversation_initiation_client_data ?? {};\nconst dynVars = initData.dynamic_variables ?? {};\n\nconst transcriptArr = Array.isArray(data.transcript) ? data.transcript : [];\nconst transcriptText = transcriptArr\n  .filter((t) => t && t.message)\n  .map((t) => `${(t.role || 'unknown').toUpperCase()}: ${t.message}`)\n  .join('\\n');\n\nconst userMessages = transcriptArr\n  .filter((t) => t && t.role === 'user' && t.message)\n  .map((t) => t.message.toLowerCase())\n  .join(' ');\n\nconst declined =\n  userMessages.includes(\"don't need\") ||\n  userMessages.includes('no, no') ||\n  userMessages.includes('call you later') ||\n  userMessages.includes('get back to you');\n\nconst interestLevel = declined ? 'Not Interested / Declined' : 'Follow-up';\n\nreturn [\n  {\n    json: {\n      event_type: body.type ?? 'post_call_transcription',\n      conversation_id: data.conversation_id ?? dynVars.system__conversation_id ?? '',\n      agent_id: data.agent_id ?? dynVars.system__agent_id ?? '',\n      call_status: data.status ?? '',\n      call_successful: analysis.call_successful ?? '',\n      call_duration_secs: metadata.call_duration_secs ?? dynVars.system__call_duration_secs ?? 0,\n      termination_reason: metadata.termination_reason ?? '',\n      lead_name: dynVars.lead_name ?? '',\n      company_name: dynVars.company_name ?? '',\n      role: dynVars.role ?? '',\n      company_context: dynVars.company_context ?? '',\n      lead_email: dynVars.lead_email ?? '',\n      interest_level: interestLevel,\n      call_summary_title: analysis.call_summary_title ?? '',\n      call_summary: analysis.transcript_summary ?? '',\n      sentiment_label: sentiment.overall_label ?? '',\n      sentiment_score: sentiment.overall_sentiment_score ?? '',\n      frustration_score: sentiment.overall_frustration_score ?? '',\n      call_time_ist: dynVars.system__time ?? '',\n      transcript: transcriptText,\n      cost_fiat: metadata.cost_fiat ?? ''\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -272,
+        864
+      ],
+      "id": "b281d1de-d9ec-441c-a988-7e6c25a6e13c",
+      "name": "Code in JavaScript6"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ \"Analyze this post-call payload and return ONLY valid JSON with keys interest_status and lead_temperature.\\n\" +\n\"Rules:\\n\" +\n\"- interest_status: strictly \\\"INTERESTED\\\" or \\\"NOT_INTERESTED\\\".\\n\" +\n\"- lead_temperature: strictly \\\"HIGH\\\", \\\"MEDIUM\\\", or \\\"LOW\\\".\\n\" +\n\"- Short/test/empty calls (like duration <= 10s or \\\"This is a test.\\\") => NOT_INTERESTED and LOW.\\n\\n\" +\nJSON.stringify({\n  call_status: $json.call_status || \"\",\n  call_duration_secs: $json.call_duration_secs ?? 0,\n  interest_level: $json.interest_level || \"\",\n  call_summary_title: $json.call_summary_title || \"\",\n  call_summary: $json.call_summary || \"\",\n  sentiment_label: $json.sentiment_label || \"\",\n  transcript: $json.transcript || \"\"\n}) }}",
+        "options": {
+          "systemMessage": "You are a strict B2B sales call classifier for Northwind Data. Output ONLY a single JSON object: {\"interest_status\":\"INTERESTED|NOT_INTERESTED\",\"lead_temperature\":\"HIGH|MEDIUM|LOW\"}. Never output markdown, code fences, or extra text."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -48,
+        864
+      ],
+      "id": "927dee40-5e17-4170-bd83-447b9b7aff64",
+      "name": "AI Agent2"
+    },
+    {
+      "parameters": {
+        "model": "allam-2-7b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        32,
+        1088
+      ],
+      "id": "d7613e0c-eab7-4bb4-82f7-b2a8c4133e85",
+      "name": "Groq Chat Model2",
+      "credentials": {
+        "groqApi": {
+          "id": "r3b4d0aesAJopj5F",
+          "name": "Groq account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const src = $('Code in JavaScript6').first().json || {};\nconst rawOutput = String($input.first().json?.output ?? $input.first().json?.text ?? '').trim();\n\nlet parsed = {};\ntry {\n  const cleaned = rawOutput.replace(/```json|```/gi, '').trim();\n  const match = cleaned.match(/\\{[\\s\\S]*\\}/);\n  parsed = JSON.parse(match ? match[0] : cleaned);\n} catch (e) {\n  parsed = {};\n}\n\nconst duration = Number(src.call_duration_secs ?? 0);\nconst transcriptText = String(src.transcript || '').toLowerCase();\nconst summaryText = String(src.call_summary || '').toLowerCase();\nconst hintText = String(src.interest_level || '').toLowerCase();\n\nlet interest_status = String(parsed.interest_status || '').toUpperCase().trim();\nif (!['INTERESTED', 'NOT_INTERESTED'].includes(interest_status)) {\n  if (hintText.includes('not') || duration <= 10 || transcriptText.includes('this is a test')) {\n    interest_status = 'NOT_INTERESTED';\n  } else if (hintText.includes('interest') || hintText.includes('follow-up') || summaryText.includes('demo')) {\n    interest_status = 'INTERESTED';\n  } else {\n    interest_status = 'NOT_INTERESTED';\n  }\n}\n\nlet lead_temperature = String(parsed.lead_temperature || '').toUpperCase().trim();\nif (lead_temperature === 'MED' || lead_temperature === 'MEDIUM') {\n  lead_temperature = 'MEDIUM';\n}\nif (!['HIGH', 'MEDIUM', 'LOW'].includes(lead_temperature)) {\n  if (interest_status === 'NOT_INTERESTED' || duration <= 10) {\n    lead_temperature = 'LOW';\n  } else if (hintText.includes('follow-up')) {\n    lead_temperature = 'MEDIUM';\n  } else {\n    lead_temperature = 'LOW';\n  }\n}\n\nreturn [\n  {\n    json: {\n      ...src,\n      interest_status,\n      lead_temperature,\n      gmail_status: 'PENDING'\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        304,
+        864
+      ],
+      "id": "66208548-c7e8-4e44-8a74-4b1ef2594f57",
+      "name": "Code in JavaScript9"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU",
+          "mode": "list",
+          "cachedResultName": "company  Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 296119688,
+          "mode": "list",
+          "cachedResultName": "11labs_result",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit#gid=296119688"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_type",
+              "displayName": "event_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "conversation_id",
+              "displayName": "conversation_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "agent_id",
+              "displayName": "agent_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "call_status",
+              "displayName": "call_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "call_successful",
+              "displayName": "call_successful",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "call_duration_secs",
+              "displayName": "call_duration_secs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "termination_reason",
+              "displayName": "termination_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lead_name",
+              "displayName": "lead_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company_name",
+              "displayName": "company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "role",
+              "displayName": "role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company_context",
+              "displayName": "company_context",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lead_email",
+              "displayName": "lead_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "interest_level",
+              "displayName": "interest_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "call_summary_title",
+              "displayName": "call_summary_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "call_summary",
+              "displayName": "call_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sentiment_label",
+              "displayName": "sentiment_label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sentiment_score",
+              "displayName": "sentiment_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "frustration_score",
+              "displayName": "frustration_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "call_time_ist",
+              "displayName": "call_time_ist",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "transcript",
+              "displayName": "transcript",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "cost_fiat",
+              "displayName": "cost_fiat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "interest_status",
+              "displayName": "interest_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lead_temperature",
+              "displayName": "lead_temperature",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        528,
+        864
+      ],
+      "id": "10a9e5d3-2ec2-45d9-aa6b-acbe19579843",
+      "name": "Read_Data-IN2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UQqa7bsNhqHLn8I6",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "purav5736@gmail.com",
+        "subject": "={{ JSON.parse($json.output).subject }}",
+        "message": "={{ JSON.parse($json.output).body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1776,
+        736
+      ],
+      "id": "cadda482-af94-4c43-93fc-3fd508ce1953",
+      "name": "Send a message",
+      "webhookId": "af42e008-7ebb-42da-98b7-b8c12e59e99b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "tAj9ajrknLpVjaAR",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write the follow-up email using only the details below:\n\n- Lead Name: {{ $json.lead_name || \"\" }}\n- Company Name: {{ $json.company_name || \"\" }}\n- Role: {{ $json.role || \"\" }}\n- Call Summary: {{ $json.call_summary || \"\" }}\n- Transcript: {{ $json.transcript || \"\" }}\n- Desired Tone: {{ $json.interest_status === 'INTERESTED' ? 'warm and action-oriented' : 'brief, polite, and zero-pressure' }}",
+        "options": {
+          "systemMessage": "You are Purav, an Automation Engineer at Northwind Data (a B2B contact intelligence and verified outbound data platform).\n\nWrite a short, warm, human-sounding post-call follow-up email.\n\nSTRICT RULES:\n1. NEVER mention any internal terms, metrics, scores, call duration, interest status, lead temperature, or \"test call\".\n2. Base the email strictly on the call summary and transcript provided. Never invent pricing, fake promises, or unconfirmed details.\n3. Meeting rule:\n   - If the call summary or transcript explicitly mentions scheduling a meeting or demo, confirm that next step briefly.\n   - Otherwise, end with one polite, zero-pressure line: \"If you'd like to schedule a quick meeting to explore this further, just reply to this email.\"\n4. Missing data:\n   - If Lead Name is empty, start with \"Hi there,\".\n   - Never output placeholders like \"[Name]\" or \"Hi ,\".\n5. Format:\n   - Subject: 4–7 words, natural and professional.\n   - Body: 3–4 short sentences max, easy to scan, zero robotic phrasing.\n   - Sign off strictly with:\n     Best regards,\n     Purav\n     Automation Engineer | Northwind Data\n6. Output ONLY valid JSON (no markdown fences, no extra text):\n   {\n     \"subject\": \"Quick follow-up from Northwind Data\",\n     \"body\": \"Hi there,\\\\n\\\\nThanks for taking a moment to connect with us today. Whenever your team needs verified B2B contact data to support outbound efforts, we're here to help.\\\\n\\\\nIf you'd like to schedule a quick meeting to explore this further, just reply to this email.\\\\n\\\\nBest regards,\\\\nPurav\\\\nAutomation Engineer | Northwind Data\"\n   }"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1424,
+        736
+      ],
+      "id": "28aa10fe-1b8f-48dc-83c7-e3aa8b6b5172",
+      "name": "AI Agent3"
+    },
+    {
+      "parameters": {
+        "model": "allam-2-7b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1504,
+        976
+      ],
+      "id": "6c6f5345-8773-4c02-b761-b7c7f6a8acae",
+      "name": "Groq Chat Model3",
+      "credentials": {
+        "groqApi": {
+          "id": "r3b4d0aesAJopj5F",
+          "name": "Groq account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const mail = $input.first().json || {};\nconst lead = (() => {\n  try { return $('Code in JavaScript6').first().json || {}; } catch (e) { return {}; }\n})();\nconst aiRaw = (() => {\n  try { return $('AI Agent3').first().json?.output || ''; } catch (e) { return ''; }\n})();\n\nlet emailData = {};\ntry {\n  const cleaned = String(aiRaw).replace(/```json|```/gi, '').trim();\n  const match = cleaned.match(/\\{[\\s\\S]*\\}/);\n  emailData = JSON.parse(match ? match[0] : cleaned);\n} catch (e) {\n  emailData = {};\n}\n\nconst sent = Boolean(mail.id || mail.messageId || mail.threadId || mail.labelIds);\n\nreturn [\n  {\n    json: {\n      lead_email: lead.lead_email || mail.to || '',\n      gmail_status: sent ? 'SENT' : 'FAILED',\n      gmail_thread_id: mail.threadId || '',\n      gmail_subject: emailData.subject || '',\n      gmail_body: emailData.body || ''\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        736
+      ],
+      "id": "7136d4d1-b875-4c3b-b825-cc92c4149ddf",
+      "name": "Code in JavaScript11"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f9fdfd5b-2fed-485a-b087-0e1cba682d45",
+              "leftValue": "={{ $('Code in JavaScript9').item.json.gmail_status }}",
+              "rightValue": "PENDING",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        976,
+        736
+      ],
+      "id": "d1a8ed73-989b-4f31-a627-c5d4595f4842",
+      "name": "Filter1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        736
+      ],
+      "id": "31ea6cea-499f-45bb-9095-f3a303d54930",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU",
+          "mode": "list",
+          "cachedResultName": "company  Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 296119688,
+          "mode": "list",
+          "cachedResultName": "11labs_result",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit#gid=296119688"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "company_name"
+          ],
+          "schema": [
+            {
+              "id": "event_type",
+              "displayName": "event_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "conversation_id",
+              "displayName": "conversation_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "agent_id",
+              "displayName": "agent_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "call_status",
+              "displayName": "call_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "call_successful",
+              "displayName": "call_successful",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "call_duration_secs",
+              "displayName": "call_duration_secs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "termination_reason",
+              "displayName": "termination_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lead_name",
+              "displayName": "lead_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company_name",
+              "displayName": "company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "role",
+              "displayName": "role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company_context",
+              "displayName": "company_context",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lead_email",
+              "displayName": "lead_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "interest_level",
+              "displayName": "interest_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "call_summary_title",
+              "displayName": "call_summary_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "call_summary",
+              "displayName": "call_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sentiment_label",
+              "displayName": "sentiment_label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sentiment_score",
+              "displayName": "sentiment_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "frustration_score",
+              "displayName": "frustration_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "call_time_ist",
+              "displayName": "call_time_ist",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "transcript",
+              "displayName": "transcript",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "cost_fiat",
+              "displayName": "cost_fiat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "interest_status",
+              "displayName": "interest_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lead_temperature",
+              "displayName": "lead_temperature",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2224,
+        736
+      ],
+      "id": "408e2262-d8ff-45be-9207-427bc0d15776",
+      "name": "Read_Data-IN4",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UQqa7bsNhqHLn8I6",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.3,
+      "position": [
+        2448,
+        864
+      ],
+      "id": "fa71b407-dd7d-44ae-8f23-f9a7204d5923",
+      "name": "Wait2",
+      "webhookId": "31d7b32a-71d5-4b2b-a229-a9c0677ece66"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU",
+          "mode": "list",
+          "cachedResultName": "company  Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1883068149,
+          "mode": "list",
+          "cachedResultName": "PRE- call_Script",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit#gid=1883068149"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "company_name"
+          ],
+          "schema": [
+            {
+              "id": "company_name",
+              "displayName": "company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "domain",
+              "displayName": "domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company_context",
+              "displayName": "company_context",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "latest_news_and_funding",
+              "displayName": "latest_news_and_funding",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "products_and_services",
+              "displayName": "products_and_services",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "how_northwind_can_help",
+              "displayName": "how_northwind_can_help",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pre_call_script",
+              "displayName": "pre_call_script",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3792,
+        -144
+      ],
+      "id": "6b30175d-ade8-4770-9c3c-ba08fa7ebdc9",
+      "name": "Read_Data-IN5",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UQqa7bsNhqHLn8I6",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU",
+          "mode": "list",
+          "cachedResultName": "company  Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 296119688,
+          "mode": "list",
+          "cachedResultName": "11labs_result",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit#gid=296119688"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        752,
+        864
+      ],
+      "id": "8a49df7c-4faa-4ee7-bcdd-c55cf0a7ac89",
+      "name": "Read_Data-IN6",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UQqa7bsNhqHLn8I6",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU",
+          "mode": "list",
+          "cachedResultName": "company  Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1883068149,
+          "mode": "list",
+          "cachedResultName": "PRE- call_Script",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit#gid=1883068149"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "=company_name",
+              "lookupValue": "={{ $json.company_name }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        4240,
+        -144
+      ],
+      "id": "0042060b-ac67-4875-86c0-480721344471",
+      "name": "Read_Data-IN1",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UQqa7bsNhqHLn8I6",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.3,
+      "position": [
+        5360,
+        -144
+      ],
+      "id": "1afbbc51-6fe0-49ac-bf3e-08a3b31705f2",
+      "name": "Wait3",
+      "webhookId": "9c97d147-c714-4f87-9093-9c37fba4db06"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        4688,
+        -192
+      ],
+      "id": "3ca77874-9ac7-48ab-a30e-f2800dcb6823",
+      "name": "Limit1"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU",
+          "mode": "list",
+          "cachedResultName": "company  Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1883068149,
+          "mode": "list",
+          "cachedResultName": "PRE- call_Script",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit#gid=1883068149"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_email": "={{ $json.lead_email }}",
+            "call_status": "={{ $json.call_status }}",
+            "Call_url": "={{ $json.call_url }}"
+          },
+          "matchingColumns": [
+            "lead_email"
+          ],
+          "schema": [
+            {
+              "id": "lead_name",
+              "displayName": "lead_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "designation",
+              "displayName": "designation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "country_code",
+              "displayName": "country_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lead_email",
+              "displayName": "lead_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "call_status",
+              "displayName": "call_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company_name",
+              "displayName": "company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "domain",
+              "displayName": "domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company_context",
+              "displayName": "company_context",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "latest_news_and_funding",
+              "displayName": "latest_news_and_funding",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "products_and_services",
+              "displayName": "products_and_services",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "how_northwind_can_help",
+              "displayName": "how_northwind_can_help",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pre_call_script",
+              "displayName": "pre_call_script",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Call_url",
+              "displayName": "Call_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        5136,
+        -192
+      ],
+      "id": "37278081-5a77-4b42-84d9-bbd203fd0670",
+      "name": "Read_Data-IN3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UQqa7bsNhqHLn8I6",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "qwen/qwen3.8-omni-flash:free",
+          "mode": "list",
+          "cachedResultName": "qwen/qwen3.8-omni-flash:free"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -256,
+        400
+      ],
+      "id": "8d02319c-1a3d-44ff-9686-770d54b1415a",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "DvqPixozGDgQNG7v",
+          "name": "OpenAI account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "qwen/qwen3.8-max:free",
+          "mode": "list",
+          "cachedResultName": "qwen/qwen3.8-max:free"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        2560,
+        96
+      ],
+      "id": "8877e250-0810-4097-ac0b-ad6e52b2e410",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "DvqPixozGDgQNG7v",
+          "name": "OpenAI account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        4016,
+        -144
+      ],
+      "id": "9046d140-c2c4-458c-982c-9d8d932251b4",
+      "name": "Remove Duplicates"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        2096,
+        -160
+      ],
+      "id": "62ba4f96-0bd9-4586-8866-8acb49c3a47e",
+      "name": "Merge2",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json).filter(Boolean);\n\n// Edit Fields se fallback (agar Merge2 ke items mein company/domain missing ho)\nlet fallback = {};\ntry {\n  fallback = $('Edit Fields').first()?.json || {};\n} catch (_) {}\n\nconst footprints = [];\nconst contacts = [];\n\nfor (const row of items) {\n  if (row.Field && row.Value !== undefined) {\n    footprints.push({ field: String(row.Field), value: row.Value });\n    continue;\n  }\n\n  const fullName = String(row['Full Name'] || row.full_name || '').trim();\n  const email = String(row['Work Email'] || row.Email || row['Personal Email'] || '').trim();\n  const linkedin = String(row['LinkedIn URL'] || '').trim();\n\n  if (fullName && (email || linkedin)) {\n    contacts.push({\n      full_name: fullName,\n      title: String(row['Job Title'] || '').trim(),\n      email,\n      linkedin,\n      location: String(row.Location || '').trim(),\n      country_code: String(row['Country Code'] || '').trim(),\n      key: (email || linkedin).toLowerCase()\n    });\n  }\n}\n\nconst uniqueContacts = Array.from(\n  new Map(contacts.map(c => [c.key, c])).values()\n).map(({ key, ...rest }) => rest);\n\nconst getFootprint = (name) => footprints.find(f => f.field === name)?.value ?? '';\n\nconst exactCompanyName =\n  getFootprint('Full Name') ||\n  fallback.exact_company_name ||\n  fallback.brand_name ||\n  'Not specified';\n\nconst brandName =\n  getFootprint('Company Name') ||\n  fallback.brand_name ||\n  exactCompanyName;\n\nconst officialDomain =\n  getFootprint('Domain') ||\n  uniqueContacts[0]?.email?.split('@')[1] ||\n  fallback.official_domain ||\n  'Not specified';\n\nconst globalCountriesCount = Number(getFootprint('Global Countries Count') || 0);\nconst hasGlobalPresence =\n  globalCountriesCount > 0 || Boolean(fallback.has_global_presence);\n\nreturn [{\n  json: {\n    exact_company_name: exactCompanyName,\n    brand_name: brandName,\n    official_domain: officialDomain,\n    has_global_presence: hasGlobalPresence,\n    location: fallback.location || 'India',\n    footprint_summary: {\n      reporting_year: getFootprint('Latest Reporting Year'),\n      india_states_count: getFootprint('India States Count'),\n      india_cities_count: getFootprint('India Unique Cities Count'),\n      india_cities: getFootprint('India Unique Cities List'),\n      global_countries_count: globalCountriesCount\n    },\n    contacts_count: uniqueContacts.length,\n    top_contacts: uniqueContacts.slice(0, 15)\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2320,
+        -144
+      ],
+      "id": "fb451223-7bba-4900-967f-476b55307359",
+      "name": "Code in JavaScript10"
+    },
+    {
+      "parameters": {
+        "content": "# Company Research & Lead Scraping",
+        "height": 1152,
+        "width": 3040
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        -576
+      ],
+      "id": "ea82687c-1989-4364-ac31-47b7b68ecc47",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "# Pre-Call  Report & Sheet Sync",
+        "height": 1088,
+        "width": 3040,
+        "color": "#373434"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2768,
+        -528
+      ],
+      "id": "67936333-0736-406e-a951-7906f9627fc2",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "# Cold Email Outreach",
+        "height": 528,
+        "width": 3248,
+        "color": "#6C4141"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -592,
+        704
+      ],
+      "id": "48007542-f4d5-4c88-8cc2-6cb31fe3f212",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": " # Northwind SDR Agent",
+        "height": 128,
+        "width": 512,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2240,
+        -832
+      ],
+      "id": "9178249c-bb91-4aa2-9bd3-dbcc93595f72",
+      "name": "Sticky Note3"
+    }
+  ],
+  "pinData": {
+    "Webhook1": [
+      {
+        "json": {
+          "headers": {
+            "host": "rahul89-4.app.n8n.cloud",
+            "user-agent": "ElevenLabs/1.0",
+            "content-length": "424",
+            "accept": "*/*",
+            "accept-encoding": "gzip, br",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "34.59.11.47",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "US",
+            "cf-ray": "a6f30edb1b981393-ORD",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "elevenlabs-signature": "t=1798151504,v0=7d766eb12956d38b37e2264923568da9214b6a3a9b7d3af0fe40f499ce82742a",
+            "elevenlabs-webhook-attempt": "1",
+            "elevenlabs-webhook-delivery-id": "cf90042dfd8544f48b571c45ba64d734",
+            "x-forwarded-for": "34.59.11.47, 172.69.59.206",
+            "x-forwarded-host": "rahul89-4.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-swc-37-6f449c55-b9np5",
+            "x-is-trusted": "yes",
+            "x-real-ip": "34.59.11.47"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "type": "post_call_transcription",
+            "event_timestamp": 1767225600,
+            "data": {
+              "agent_id": "test_agent_id",
+              "conversation_id": "test_conversation_id",
+              "status": "done",
+              "transcript": [
+                {
+                  "role": "agent",
+                  "message": "Hi, how can I help?",
+                  "time_in_call_secs": 0
+                },
+                {
+                  "role": "user",
+                  "message": "This is a test.",
+                  "time_in_call_secs": 2
+                }
+              ],
+              "metadata": {
+                "start_time_unix_secs": 1767225600,
+                "call_duration_secs": 4
+              },
+              "analysis": null
+            }
+          },
+          "webhookUrl": "https://rahul89-4.app.n8n.cloud/webhook/c8c8eda1-5335-4fb4-ad56-4c6c80c1518b",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Code in JavaScript6": [
+      {
+        "json": {
+          "event_type": "post_call_transcription",
+          "conversation_id": "test_conversation_id",
+          "agent_id": "test_agent_id",
+          "call_status": "done",
+          "call_successful": "",
+          "call_duration_secs": 4,
+          "termination_reason": "",
+          "lead_name": "",
+          "company_name": "",
+          "role": "",
+          "company_context": "",
+          "lead_email": "",
+          "interest_level": "Follow-up",
+          "call_summary_title": "",
+          "call_summary": "",
+          "sentiment_label": "",
+          "sentiment_score": "",
+          "frustration_score": "",
+          "call_time_ist": "",
+          "transcript": "AGENT: Hi, how can I help?\nUSER: This is a test.",
+          "cost_fiat": ""
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Read_Data-IN2": [
+      {
+        "json": {
+          "event_type": "post_call_transcription",
+          "conversation_id": "test_conversation_id",
+          "agent_id": "test_agent_id",
+          "call_status": "done",
+          "call_successful": "",
+          "call_duration_secs": 4,
+          "termination_reason": "",
+          "lead_name": "",
+          "company_name": "",
+          "role": "",
+          "company_context": "",
+          "lead_email": "",
+          "interest_level": "Follow-up",
+          "call_summary_title": "",
+          "call_summary": "",
+          "sentiment_label": "",
+          "sentiment_score": "",
+          "frustration_score": "",
+          "call_time_ist": "",
+          "transcript": "AGENT: Hi, how can I help?\nUSER: This is a test.",
+          "cost_fiat": "",
+          "interest_status": "NOT_INTERESTED",
+          "lead_temperature": "LOW"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Read_Data-IN6": [
+      {
+        "json": {
+          "event_type": "post_call_transcription",
+          "conversation_id": "test_conversation_id",
+          "agent_id": "test_agent_id",
+          "call_status": "done",
+          "call_successful": "",
+          "call_duration_secs": 4,
+          "termination_reason": "",
+          "lead_name": "",
+          "company_name": "",
+          "role": "",
+          "company_context": "",
+          "lead_email": "",
+          "interest_level": "Follow-up",
+          "call_summary_title": "",
+          "call_summary": "",
+          "sentiment_label": "",
+          "sentiment_score": "",
+          "frustration_score": "",
+          "call_time_ist": "",
+          "transcript": "AGENT: Hi, how can I help?\nUSER: This is a test.",
+          "cost_fiat": "",
+          "interest_status": "NOT_INTERESTED",
+          "lead_temperature": "LOW"
+        }
+      }
+    ],
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "rahul89-4.app.n8n.cloud",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+            "content-length": "123",
+            "accept": "*/*",
+            "accept-encoding": "gzip, br",
+            "accept-language": "en-US,en;q=0.9",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "2406:7400:11d:9810:4b8:ee83:af15:54a5",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "IN",
+            "cf-ray": "a6f81aaf8c5aad28-MAA",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "origin": "https://northwind-data-d4-d5-c261158a7d.vercel.app",
+            "priority": "u=1, i",
+            "referer": "https://northwind-data-d4-d5-c261158a7d.vercel.app/",
+            "sec-ch-ua": "\"Microsoft Edge\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"",
+            "sec-ch-ua-mobile": "?0",
+            "sec-ch-ua-platform": "\"Windows\"",
+            "sec-fetch-dest": "empty",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-site": "cross-site",
+            "x-forwarded-for": "2406:7400:11d:9810:4b8:ee83:af15:54a5, 172.69.123.228",
+            "x-forwarded-host": "rahul89-4.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-swc-37-6f449c55-xwzdq",
+            "x-is-trusted": "yes",
+            "x-real-ip": "2406:7400:11d:9810:4b8:ee83:af15:54a5"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "company_name": "infosys",
+            "location": "",
+            "official_domain": "",
+            "user_scope": "auto",
+            "submitted_at": "2026-12-25T13:13:37.550Z"
+          },
+          "webhookUrl": "https://rahul89-4.app.n8n.cloud/webhook/0e171dab-1489-4e80-8547-5355603965e5",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "National Search": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Internation Search": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Internation Search",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "National Search",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "National Search",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search the web in Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "India Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript4": {
+      "main": [
+        [
+          {
+            "node": "Foreign Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "National Search",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Internation Search",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "India Data": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Foreign Data": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Search the web in Tavily1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read_Data-IN": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read_Data-GLB": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript7": {
+      "main": [
+        [
+          {
+            "node": "Read_Data-IN",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read_Data-GLB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript5": {
+      "main": [
+        [
+          {
+            "node": "Read_Data-IN5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Limit1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript8": {
+      "main": [
+        [
+          {
+            "node": "Read_Data-IN3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript6": {
+      "main": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript9": {
+      "main": [
+        [
+          {
+            "node": "Read_Data-IN2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read_Data-IN2": {
+      "main": [
+        [
+          {
+            "node": "Read_Data-IN6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent3": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript11",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter1": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript11": {
+      "main": [
+        [
+          {
+            "node": "Read_Data-IN4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read_Data-IN4": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "Read_Data-IN6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read_Data-IN5": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read_Data-IN6": {
+      "main": [
+        [
+          {
+            "node": "Filter1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read_Data-IN1": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait3": {
+      "main": [
+        [
+          {
+            "node": "Read_Data-IN1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read_Data-IN3": {
+      "main": [
+        [
+          {
+            "node": "Wait3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Read_Data-IN1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript10": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a7b26c78-82bb-433e-b35d-a05906034900",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "edacdbcd4ba5e46680367f87ffbe1afac71bf60bbca678570ce0d26735ff5fd6"
+  },
+  "nodeGroups": [],
+  "id": "BuVcBzUjF68EVZ1O",
+  "tags": []
+}
