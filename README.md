@@ -9,6 +9,7 @@ Built for **Northwind Data** to eliminate high email bounce rates, switchboard-o
 ## Live Links & Demo Walkthroughs
 
 - **Live Frontend Command Center (Vercel):** [https://northwind-data-d4-d5-c261158a7d.vercel.app/#/intake](https://northwind-data-d4-d5-c261158a7d.vercel.app/#/intake)
+- **Live Google Sheets CRM & Call Logs:** [View Prospect & Post-Call Data Sheet](https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit?usp=sharing)
 - **GitHub Repository:** [https://github.com/puravanand/NorthWind-SDR-Agent](https://github.com/puravanand/NorthWind-SDR-Agent)
 - **n8n Workflow Export:** [`SDR_AGENT.json`](./SDR_AGENT.json) *(sanitized of secrets; preserved here as n8n Cloud trial credits expire soon)*
 - **Walkthrough Recordings:**
@@ -21,7 +22,7 @@ Built for **Northwind Data** to eliminate high email bounce rates, switchboard-o
 ## How the Agent Works (End-to-End A-to-Z Flow)
 
 ### 1. Lead Intake & Safety Guardrails (Dashboard 1 + n8n Webhook)
-- Users submit prospect details (**Company Name, Target Region/Location, Contact Name, Designation, Phone, Email**) via the Vercel Command Center (`#/intake`) or queue leads directly in Google Sheets.
+- Users submit prospect details (**Company Name, Target Region/Location, Contact Name, Designation, Phone, Email**) via the Vercel Command Center (`#/intake`) or queue leads directly in the [Google Sheets CRM](https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit?usp=sharing).
 - **Built-in Safety Controls:** Before any enrichment or call executes, n8n validates strict **allow-list routing**, enforces **per-run/daily call caps**, and blocks unapproved real-world dialing during evaluation.
 
 ### 2. Deep Company Research, Lead Scraping & Smart Input Routing (Tavily + Apify + Conditional IF Guard)
@@ -42,9 +43,9 @@ n8n performs multi-layered company intelligence and lead discovery before dynami
   - Pivots past annual contract objections by positioning Northwind's month-to-month plans (`$299/mo` starter tier) and free `25–50` lead pilot.
   - Dynamically captures updated contact details (`puravanand.rewari@gmail.com`) and books a 15-minute walkthrough.
 
-### 4. Post-Call Classification & Structured CRM Writeback (Google Sheets)
+### 4. Post-Call Classification & Structured CRM Writeback ([Google Sheets CRM](https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit?usp=sharing))
 - Post-call webhook data is parsed in n8n using an LLM classifier paired with deterministic JavaScript fallback logic to ensure reliable state transitions.
-- Updates **14 structured columns** in Google Sheets:
+- Updates **14 structured columns** directly in the [live Google Sheet](https://docs.google.com/spreadsheets/d/1Zin77w7PfcDcCVP9SVruvKCZEUYCpGdUnpVhNSLcuYU/edit?usp=sharing):
   - `conversation_id`, `call_status` (`DONE`), `call_duration_secs`
   - `lead_name`, `designation`, `company_name`, `domain`, `country_code`, `lead_email`
   - `call_summary`, `interest_status` (`INTERESTED` / `NOT_INTERESTED` / `FOLLOW_UP`), `lead_temperature` (`HIGH` / `MEDIUM` / `LOW`), `gmail_status` (`PENDING` → `SENT`), and `next_step`
@@ -106,7 +107,7 @@ N8N_WEBHOOK_URL=your_n8n_webhook_url
 
 ## Engineering Notes & Workarounds
 
-- **Telephony & Public Webhook Architecture:** Native Twilio integration inside ElevenLabs required a paid Twilio account, and alternatives like Vapi/Retell AI required paid plans. To keep the MVP completely functional end-to-end without paid telephony overhead, I connected ElevenLabs' public conversational interface and post-call webhook directly to the n8n orchestration pipeline. For production scaling, upgrading to a **paid Twilio account (or SIP trunking)** plugs directly into ElevenLabs to place real-world carrier PSTN phone calls seamlessly.
+- **Telephony & Public Webhook Architecture:** Native Twilio integration inside ElevenLabs required a paid Twilio account, and alternatives like Vapi/Retell AI also required paid plans. To keep the MVP completely functional end-to-end without paid telephony overhead, I connected ElevenLabs' public conversational interface and post-call webhook directly to the n8n orchestration pipeline. For production scaling, upgrading to a **paid Twilio account (or SIP trunking)** plugs directly into ElevenLabs to place real-world carrier PSTN phone calls seamlessly.
 - **3-Part Walkthrough Recording:** Due to laptop RAM and hardware constraints while running live audio alongside screen capture, the demo is cleanly split into three focused recordings:
   1. **Part 1:** Backend & n8n workflow orchestration (AI voiceover).
   2. **Part 2:** Frontend UI exploration across Dashboards 1–3 (silent capture).
